@@ -9,6 +9,7 @@ import Textarea from 'primevue/textarea'
 import Dropdown from 'primevue/dropdown'
 import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
+import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeThumbnailUrl } from '@/utils/youtube'
 
 const contentStore = useContentStore()
 const toast = useToast()
@@ -57,6 +58,7 @@ const aboutUsSetting = ref({
 })
 
 const partnersSetting = ref([])
+const youtubeShortsSetting = ref([])
 const impactStatsSetting = ref([
     { label: 'Empresas Transformadas', value: '50', icon: 'pi pi-building' },
     { label: 'Projetos GIS Concluídos', value: '100', icon: 'pi pi-map' },
@@ -130,14 +132,15 @@ async function loadData() {
     console.error('Gallery load error:', e)
   }
    try {
-     const [wsRes, setRes, aboutRes, partnersRes, impactStatsRes, prodCatsRes, projCatsRes] = await Promise.all([
+     const [wsRes, setRes, aboutRes, partnersRes, impactStatsRes, prodCatsRes, projCatsRes, shortsRes] = await Promise.all([
         api.get('/workshops'),
         api.get('/content/settings/top_announcement'),
         api.get('/content/settings/about_us').catch(() => ({ data: { data: { setting: null } } })),
         api.get('/content/settings/partners').catch(() => ({ data: { data: { setting: null } } })),
         api.get('/content/settings/impact_stats').catch(() => ({ data: { data: { setting: null } } })),
         api.get('/content/settings/product_categories').catch(() => ({ data: { data: { setting: null } } })),
-        api.get('/content/settings/project_categories').catch(() => ({ data: { data: { setting: null } } }))
+        api.get('/content/settings/project_categories').catch(() => ({ data: { data: { setting: null } } })),
+        api.get('/content/settings/youtube_shorts').catch(() => ({ data: { data: { setting: null } } }))
      ])
      workshops.value = wsRes.data.data.workshops
      
@@ -194,6 +197,16 @@ async function loadData() {
            { id: 'consultoria', label: 'CONSULTORIA' },
            { id: 'manutencao', label: 'Montagem e Manutenção' }
          ];
+     }
+
+     if (shortsRes.data.data.setting && Array.isArray(shortsRes.data.data.setting.value)) {
+         youtubeShortsSetting.value = shortsRes.data.data.setting.value.map(item => ({
+           title: item.title || '',
+           url: item.url || '',
+           active: item.active !== false
+         }))
+     } else {
+         youtubeShortsSetting.value = DEFAULT_YOUTUBE_SHORTS.map(item => ({ ...item }))
      }
   } catch (e) {
      console.error('Error loading extra data:', e)
@@ -416,6 +429,44 @@ function removePartner(idx) {
     icon: 'pi pi-info-circle',
     accept: () => {
       partnersSetting.value.splice(idx, 1)
+    }
+  })
+}
+
+async function saveYoutubeShorts() {
+  const invalid = youtubeShortsSetting.value.some(s => !extractYouTubeId(s.url))
+  if (invalid) {
+    toast.add({ severity: 'warn', summary: 'Link inválido', detail: 'Verifique os links do YouTube antes de guardar.', life: 4000 })
+    return
+  }
+  try {
+    await api.put('/content/settings/youtube_shorts', { value: youtubeShortsSetting.value })
+    toast.add({ severity: 'success', summary: 'Sucesso', detail: 'YouTube Shorts atualizados no site!', life: 3000 })
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Erro', detail: 'Falha ao guardar YouTube Shorts', life: 3000 })
+  }
+}
+
+function addYoutubeShort() {
+  youtubeShortsSetting.value.unshift({ title: '', url: '', active: true })
+}
+
+function moveYoutubeShort(idx, direction) {
+  const target = idx + direction
+  if (target < 0 || target >= youtubeShortsSetting.value.length) return
+  const list = [...youtubeShortsSetting.value]
+  const [item] = list.splice(idx, 1)
+  list.splice(target, 0, item)
+  youtubeShortsSetting.value = list
+}
+
+function removeYoutubeShort(idx) {
+  confirmation.require({
+    message: 'Deseja remover este YouTube Short da página inicial?',
+    header: 'Confirmar Remoção',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      youtubeShortsSetting.value.splice(idx, 1)
     }
   })
 }
@@ -1126,6 +1177,112 @@ onMounted(loadData)
           <div class="flex gap-2">
             <button @click="editService(service)" class="btn btn-secondary !p-2 flex-1 text-xs">Editar</button>
             <button @click="confirmDeleteService(service)" class="btn bg-red-100 dark:bg-red-500/10 text-red-500 border border-red-200 dark:border-red-500/20 !p-2 flex-1 text-xs hover:bg-red-500 hover:text-white transition-colors">Eliminar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YouTube Shorts Section -->
+    <section class="mt-16 mb-16">
+      <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="pi pi-youtube text-red-500"></i>
+          YouTube Shorts (MUV em Vídeo)
+        </h2>
+        <div class="flex gap-2">
+          <button @click="addYoutubeShort" class="btn btn-secondary !py-2 !px-4 text-sm">
+            <i class="pi pi-plus"></i> Adicionar Short
+          </button>
+          <button @click="saveYoutubeShorts" class="btn btn-primary !py-2 !px-6 text-sm">
+            <i class="pi pi-save"></i> Guardar Shorts
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card p-6 border-l-4 border-red-500">
+        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+          Cole links de YouTube Shorts (ex: <code class="text-xs px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">https://www.youtube.com/shorts/...</code>) e clique em <strong>Guardar Shorts</strong> para atualizar automaticamente a página inicial.
+        </p>
+
+        <div v-if="youtubeShortsSetting.length === 0" class="text-center py-8 text-slate-500">
+          Nenhum YouTube Short configurado. Clique em "Adicionar Short" para incluir um vídeo.
+        </div>
+
+        <div class="space-y-4">
+          <div
+            v-for="(short, index) in youtubeShortsSetting"
+            :key="index"
+            class="flex flex-col lg:flex-row gap-4 items-start lg:items-center bg-slate-50 dark:bg-black/20 p-4 rounded-xl border border-slate-200 dark:border-white/5"
+          >
+            <!-- Live Thumbnail Preview -->
+            <div class="w-20 h-32 rounded-lg overflow-hidden bg-slate-900 flex items-center justify-center shrink-0 border border-black/10 dark:border-white/10">
+              <img
+                v-if="getYouTubeThumbnailUrl(short.url)"
+                :src="getYouTubeThumbnailUrl(short.url)"
+                :alt="short.title || 'Preview Short'"
+                class="w-full h-full object-cover"
+              />
+              <i v-else class="pi pi-youtube text-2xl text-red-500/60"></i>
+            </div>
+
+            <div class="flex-1 w-full grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
+                  Link do YouTube Short *
+                  <span
+                    v-if="short.url"
+                    class="ml-2 text-[10px] font-semibold"
+                    :class="extractYouTubeId(short.url) ? 'text-emerald-500' : 'text-red-500'"
+                  >
+                    {{ extractYouTubeId(short.url) ? 'Link válido' : 'Link inválido' }}
+                  </span>
+                </label>
+                <InputText
+                  v-model="short.url"
+                  class="input w-full !bg-white dark:!bg-slate-900 border-slate-300 dark:border-white/10 !text-sm text-slate-900 dark:text-white"
+                  placeholder="https://www.youtube.com/shorts/..."
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Título do Vídeo (Opcional)</label>
+                <InputText
+                  v-model="short.title"
+                  class="input w-full !bg-white dark:!bg-slate-900 border-slate-300 dark:border-white/10 !text-sm text-slate-900 dark:text-white"
+                  placeholder="Ex: Instalação Solar MUV"
+                />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 self-end lg:self-center">
+              <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <input type="checkbox" v-model="short.active" class="accent-blue-600" />
+                <span>{{ short.active ? 'Visível' : 'Oculto' }}</span>
+              </label>
+              <button
+                @click="moveYoutubeShort(index, -1)"
+                :disabled="index === 0"
+                class="btn btn-secondary !p-2 text-xs disabled:opacity-30"
+                title="Mover para cima"
+              >
+                <i class="pi pi-arrow-up"></i>
+              </button>
+              <button
+                @click="moveYoutubeShort(index, 1)"
+                :disabled="index === youtubeShortsSetting.length - 1"
+                class="btn btn-secondary !p-2 text-xs disabled:opacity-30"
+                title="Mover para baixo"
+              >
+                <i class="pi pi-arrow-down"></i>
+              </button>
+              <button
+                @click="removeYoutubeShort(index)"
+                class="btn bg-red-100 dark:bg-red-500/20 text-red-500 dark:text-red-400 border border-red-200 dark:border-red-500/20 hover:bg-red-500 hover:text-white !p-2"
+                title="Remover Short"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
           </div>
         </div>
       </div>

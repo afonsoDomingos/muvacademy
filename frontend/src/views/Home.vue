@@ -10,6 +10,7 @@ import antonioImg from '@/assets/team/antonio.jpg'
 import ServiceRequestModal from '@/components/services/ServiceRequestModal.vue'
 import api from '@/services/api'
 import Dialog from 'primevue/dialog'
+import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeEmbedUrl } from '@/utils/youtube'
 
 const { t, locale } = useI18n()
 const courseStore = useCourseStore()
@@ -22,6 +23,8 @@ const services = ref([])
 const workshops = ref([])
 const partners = ref([])
 const galleryPhotos = ref([])
+const youtubeShorts = ref([])
+const shortsTrackRef = ref(null)
 const aboutUs = ref({
   title: 'MUV Educação e Engenharia',
   description:
@@ -201,17 +204,37 @@ const onServicesScroll = () => {
   serviceSlide.value = detectActiveSlide(servicesTrackRef.value)
 }
 
+const activeShorts = computed(() => {
+  return (youtubeShorts.value || [])
+    .filter(s => s && s.active !== false && extractYouTubeId(s.url))
+    .map((s, idx) => ({
+      ...s,
+      id: extractYouTubeId(s.url),
+      embedUrl: getYouTubeEmbedUrl(s.url),
+      key: `${extractYouTubeId(s.url)}-${idx}`
+    }))
+})
+
+const scrollShorts = (direction) => {
+  if (!shortsTrackRef.value) return
+  shortsTrackRef.value.scrollBy({
+    left: direction * 340,
+    behavior: 'smooth'
+  })
+}
+
 onMounted(async () => {
   try {
     loading.value = true
-    const [coursesData, bannersData, servicesData, workshopsRes, aboutRes, partnersRes, galleryRes] = await Promise.all([
+    const [coursesData, bannersData, servicesData, workshopsRes, aboutRes, partnersRes, galleryRes, shortsRes] = await Promise.all([
       courseStore.fetchFeaturedCourses().catch(e => { console.error('FeaturedCourses Error:', e); return [] }),
       contentStore.fetchHomeBanners().catch(e => { console.error('Banners Error:', e); return [] }),
       contentStore.fetchServices().catch(e => { console.error('Services Error:', e); return [] }),
       api.get('/workshops').catch(e => { console.error('Workshops Error:', e); return { data: { data: { workshops: [] } } } }),
       api.get('/content/settings/about_us').catch(e => { console.error('About Error:', e); return { data: { data: { setting: null } } } }),
       api.get('/content/settings/partners').catch(e => { console.error('Partners Error:', e); return { data: { data: { setting: null } } } }),
-      api.get('/gallery').catch(e => { console.error('Gallery Error:', e); return { data: { data: { photos: [] } } } })
+      api.get('/gallery').catch(e => { console.error('Gallery Error:', e); return { data: { data: { photos: [] } } } }),
+      api.get('/content/settings/youtube_shorts').catch(e => { console.error('Shorts Error:', e); return { data: { data: { setting: null } } } })
     ])
 
     featuredCourses.value = coursesData || []
@@ -227,6 +250,13 @@ onMounted(async () => {
 
     if (galleryRes.data?.data?.photos) {
       galleryPhotos.value = galleryRes.data.data.photos
+    }
+
+    const shortsSetting = shortsRes.data?.data?.setting
+    if (shortsSetting && Array.isArray(shortsSetting.value)) {
+      youtubeShorts.value = shortsSetting.value
+    } else {
+      youtubeShorts.value = DEFAULT_YOUTUBE_SHORTS
     }
 
     setTimeout(handleAutoScroll, 300)
@@ -893,7 +923,81 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
       </div>
     </section>
 
-    <!-- 10. GALERIA DO CAMPO -->
+    <!-- 10. YOUTUBE SHORTS (MUV em Ação) -->
+    <section v-if="activeShorts.length > 0" class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c] border-t border-black/[0.06] dark:border-white/10">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400 mb-1.5">YouTube Shorts</p>
+            <h2 class="text-3xl sm:text-4xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+              MUV em Vídeo
+            </h2>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button
+              v-if="activeShorts.length > 3"
+              @click="scrollShorts(-1)"
+              aria-label="Shorts anteriores"
+              class="w-9 h-9 rounded-[4px] bg-[#f4f4f4] dark:bg-white/10 hover:bg-black/10 text-[#171a20] dark:text-white flex items-center justify-center transition-colors"
+            >
+              <i class="pi pi-chevron-left text-xs"></i>
+            </button>
+            <button
+              v-if="activeShorts.length > 3"
+              @click="scrollShorts(1)"
+              aria-label="Próximos shorts"
+              class="w-9 h-9 rounded-[4px] bg-[#f4f4f4] dark:bg-white/10 hover:bg-black/10 text-[#171a20] dark:text-white flex items-center justify-center transition-colors"
+            >
+              <i class="pi pi-chevron-right text-xs"></i>
+            </button>
+            <a
+              href="https://www.youtube.com/@Muvmoza/shorts"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary text-xs"
+            >
+              <i class="pi pi-youtube text-red-600"></i> Ver Canal
+            </a>
+          </div>
+        </div>
+
+        <div
+          ref="shortsTrackRef"
+          class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+        >
+          <div
+            v-for="short in activeShorts"
+            :key="short.key"
+            class="w-[260px] sm:w-[290px] shrink-0 snap-start flex flex-col"
+          >
+            <div class="relative aspect-[9/16] rounded-xl overflow-hidden bg-[#171a20] border border-black/[0.08] dark:border-white/10 shadow-sm">
+              <iframe
+                :src="short.embedUrl"
+                :title="short.title || 'MUV Academy YouTube Short'"
+                class="w-full h-full border-0"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+            <div v-if="short.title" class="mt-2.5 flex items-center justify-between gap-2 px-1">
+              <p class="text-sm font-medium text-[#171a20] dark:text-white truncate">{{ short.title }}</p>
+              <a
+                :href="short.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs text-[#5c5e62] hover:text-[#3e6ae1] shrink-0"
+                title="Abrir no YouTube"
+              >
+                <i class="pi pi-external-link text-[11px]"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. GALERIA DO CAMPO -->
     <section v-if="galleryPhotos.length > 0" class="py-16 lg:py-24 bg-[#f4f4f4] dark:bg-[#141416] border-t border-black/[0.06] dark:border-white/10">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
