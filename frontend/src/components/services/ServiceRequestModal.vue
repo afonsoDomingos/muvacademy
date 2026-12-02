@@ -71,51 +71,51 @@ function resetForm() {
     :style="{width: '500px'}"
     class="bg-surface-dark border-white/10"
   >
-    <div class="py-4">
-      <div v-if="service" class="mb-8 p-4 rounded-2xl bg-primary-500/10 border border-primary-500/20">
-        <p class="text-xs font-bold uppercase tracking-widest text-primary-400 mb-1">Serviço Selecionado</p>
-        <h4 class="text-white font-bold">{{ service.title?.pt || service.title }}</h4>
+    <div class="py-2">
+      <div v-if="service" class="mb-6 p-3.5 rounded-[4px] bg-[#3e6ae1]/10 border border-[#3e6ae1]/20">
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-[#3e6ae1] mb-0.5">Serviço Selecionado</p>
+        <h4 class="text-white font-semibold text-sm">{{ service.title?.pt || service.title }}</h4>
       </div>
 
-      <div class="grid gap-6">
+      <div class="grid gap-4">
         <div class="field">
-          <label class="block text-sm font-bold mb-2 text-slate-300">Seu Nome *</label>
+          <label class="block text-xs font-medium mb-1.5 text-zinc-300">Seu Nome *</label>
           <InputText v-model="form.name" class="input w-full" placeholder="Ex: Afonso Domingos" />
         </div>
 
         <div class="grid sm:grid-cols-2 gap-4">
           <div class="field">
-            <label class="block text-sm font-bold mb-2 text-slate-300">Email *</label>
+            <label class="block text-xs font-medium mb-1.5 text-zinc-300">Email *</label>
             <InputText v-model="form.email" type="email" class="input w-full" placeholder="exemplo@muv.co.mz" />
           </div>
           <div class="field">
-            <label class="block text-sm font-bold mb-2 text-slate-300">Telefone</label>
+            <label class="block text-xs font-medium mb-1.5 text-zinc-300">Telefone</label>
             <InputText v-model="form.phone" class="input w-full" placeholder="+258 84..." />
           </div>
         </div>
 
         <div class="field">
-          <label class="block text-sm font-bold mb-2 text-slate-300">Empresa (opcional)</label>
+          <label class="block text-xs font-medium mb-1.5 text-zinc-300">Empresa (opcional)</label>
           <InputText v-model="form.company" class="input w-full" placeholder="Nome da empresa" />
         </div>
 
         <div class="field">
-          <label class="block text-sm font-bold mb-2 text-slate-300">O que deseja? *</label>
-          <Dropdown v-model="form.type" :options="types" optionLabel="label" optionValue="value" class="input w-full" />
+          <label class="block text-xs font-medium mb-1.5 text-zinc-300">O que deseja? *</label>
+          <Dropdown v-model="form.type" :options="types" optionLabel="label" optionValue="value" class="w-full" />
         </div>
 
         <div class="field">
-          <label class="block text-sm font-bold mb-2 text-slate-300">Detalhes do Pedido *</label>
-          <Textarea v-model="form.message" rows="4" class="input w-full" placeholder="Descreva brevemente a sua necessidade..." />
+          <label class="block text-xs font-medium mb-1.5 text-zinc-300">Detalhes do Pedido *</label>
+          <Textarea v-model="form.message" rows="3" class="input w-full" placeholder="Descreva brevemente a sua necessidade..." />
         </div>
       </div>
     </div>
 
     <template #footer>
-      <div class="flex gap-4 w-full">
-        <button @click="emit('update:visible', false)" class="btn btn-secondary flex-1 py-3">Cancelar</button>
-        <button @click="handleSubmit" :disabled="loading || !form.name || !form.email || !form.message" class="btn btn-primary flex-1 py-3">
-          <i v-if="loading" class="pi pi-spin pi-spinner mr-2"></i>
+      <div class="flex gap-3 w-full">
+        <button @click="emit('update:visible', false)" class="btn btn-secondary flex-1 py-2.5 text-xs">Cancelar</button>
+        <button @click="handleSubmit" :disabled="loading || !form.name || !form.email || !form.message" class="btn btn-primary flex-1 py-2.5 text-xs disabled:opacity-50">
+          <i v-if="loading" class="pi pi-spin pi-spinner mr-1.5"></i>
           {{ loading ? 'Enviando...' : 'Enviar Pedido' }}
         </button>
       </div>

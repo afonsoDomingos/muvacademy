@@ -43,26 +43,20 @@ onUnmounted(() => {
 
 <template>
   <transition name="slide-down">
-    <div v-if="showBanner" class="bg-gradient-to-r from-primary-600 via-accent-600 to-primary-600 min-h-[46px] flex items-center justify-center relative px-10 py-2 text-white text-[11px] sm:text-[13px] font-bold tracking-wider uppercase overflow-hidden z-[100]">
-      <div class="absolute inset-0 bg-white/10 animate-pulse"></div>
-      
+    <div v-if="showBanner" class="bg-[#171a20] text-white min-h-[40px] flex items-center justify-center relative px-10 py-2 text-xs font-medium tracking-wide overflow-hidden z-[100] border-b border-white/10">
       <div class="relative flex items-center justify-center text-center max-w-5xl w-full pr-8">
         <transition name="fade-slide" mode="out-in">
-            <div :key="currentIndex" class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 w-full">
-                <div class="flex items-center gap-2">
-                    <span class="animate-bounce text-base">👉</span>
-                    <span>{{ currentItem?.text }}</span>
-                </div>
-                
-                <a v-if="currentItem?.link" :href="currentItem.link" target="_blank" class="inline-flex items-center gap-2 bg-white text-accent-700 hover:bg-accent-50 hover:text-accent-800 hover:scale-105 active:scale-95 px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-extrabold transition-all shadow-[0_0_10px_rgba(255,255,255,0.3)]">
-                    VER MAIS <i class="pi pi-arrow-right text-[10px]"></i>
+            <div :key="currentIndex" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 w-full">
+                <span>{{ currentItem?.text }}</span>
+                <a v-if="currentItem?.link" :href="currentItem.link" target="_blank" class="inline-flex items-center gap-1.5 underline underline-offset-4 hover:text-[#5c87ea] font-semibold transition-colors">
+                    Saber mais <i class="pi pi-arrow-right text-[10px]"></i>
                 </a>
             </div>
         </transition>
       </div>
       
-      <button @click="showBanner = false" class="absolute right-4 hover:rotate-90 hover:scale-125 transition-all text-white/80 hover:text-white p-1">
-        <i class="pi pi-times"></i>
+      <button @click="showBanner = false" class="absolute right-4 text-white/70 hover:text-white p-1 transition-colors" aria-label="Fechar aviso">
+        <i class="pi pi-times text-xs"></i>
       </button>
     </div>
   </transition>

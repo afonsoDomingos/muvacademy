@@ -24,95 +24,86 @@ const discountedPrice = computed(() => {
 </script>
 
 <template>
-  <div class="card-premium group relative flex flex-col h-full hover:z-10">
-    <!-- Image with gradient overlay -->
-    <div class="relative aspect-video overflow-hidden bg-slate-900">
+  <div class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/10 group flex flex-col h-full transition-shadow duration-300 hover:shadow-lg">
+    <!-- Image with subtle bottom gradient -->
+    <div class="relative aspect-video overflow-hidden bg-zinc-900">
       <img
         v-if="course.image"
         :src="course.image"
         :alt="title"
-        class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-1 transition-all duration-700 opacity-80 group-hover:opacity-100"
+        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
       />
-      <div v-else class="w-full h-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-800 dark:to-slate-900 flex items-center justify-center">
-        <i class="pi pi-book text-6xl text-slate-400 dark:text-white/10 group-hover:scale-125 transition-transform duration-700"></i>
+      <div v-else class="w-full h-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center">
+        <i class="pi pi-book text-5xl text-zinc-400 dark:text-white/20"></i>
       </div>
-      
-      <!-- Overlays -->
-      <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950 to-transparent"></div>
-      
+
+      <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent"></div>
+
       <!-- Badges -->
-      <div class="absolute top-4 left-4 flex flex-col gap-2">
-        <div v-if="course.featured" class="badge-accent px-3 py-1 bg-accent-500 text-white rounded-full flex items-center gap-1.5 shadow-xl scale-90 origin-left">
-          <i class="pi pi-sparkles text-[10px]"></i>
-          <span class="text-[9px] font-black uppercase tracking-widest">Destaque</span>
-        </div>
-        <div class="badge glass-card px-3 py-1 text-white border-white/20 scale-90 origin-left">
+      <div class="absolute top-3.5 left-3.5 flex flex-wrap gap-2">
+        <span v-if="course.featured" class="px-2.5 py-0.5 bg-[#3e6ae1] text-white rounded-[4px] text-[10px] font-semibold uppercase tracking-wider">
+          Destaque
+        </span>
+        <span class="px-2.5 py-0.5 bg-black/55 backdrop-blur-sm text-white rounded-[4px] text-[10px] font-medium uppercase tracking-wider">
           {{ t(`courses.levels.${course.level}`) }}
-        </div>
+        </span>
       </div>
-      
-      <div class="absolute bottom-4 right-4 text-right">
-        <div v-if="hasDiscount" class="text-[10px] text-slate-300 dark:text-slate-400 line-through mb-0.5 shadow-sm">
-           <span class="bg-black/40 px-1 rounded">{{ price.toLocaleString() }} {{ currency }}</span>
+
+      <div class="absolute bottom-3.5 right-4 text-right">
+        <div v-if="hasDiscount" class="text-[11px] text-white/75 line-through">
+          {{ price.toLocaleString() }} {{ currency }}
         </div>
-        <div class="text-xl font-black text-white text-glow">
+        <div class="text-lg font-semibold text-white">
           {{ (hasDiscount ? discountedPrice : price).toLocaleString() }}
-          <span class="text-[10px] font-medium opacity-90">{{ currency }}</span>
+          <span class="text-[11px] font-normal opacity-85">{{ currency }}</span>
         </div>
       </div>
     </div>
 
     <!-- Content -->
-    <div class="p-8 flex flex-col flex-1">
-      <!-- Categories -->
-      <div class="flex flex-wrap gap-2 mb-4">
+    <div class="p-6 flex flex-col flex-1">
+      <div class="flex flex-wrap gap-1.5 mb-3">
         <span
           v-for="cat in course.categories?.slice(0, 2)"
           :key="cat"
-          class="text-[9px] font-black tracking-widest uppercase text-primary-400 bg-primary-500/10 px-2 py-1 rounded-md border border-primary-500/10 shadow-sm"
+          class="text-[10px] font-semibold tracking-wider uppercase text-[#3e6ae1] bg-[#3e6ae1]/10 px-2 py-0.5 rounded-[4px]"
         >
           {{ cat }}
         </span>
       </div>
 
-      <!-- Title -->
-      <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-3 line-clamp-2 leading-tight group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-300">
+      <h3 class="text-lg font-semibold text-[#171a20] dark:text-white mb-2 line-clamp-2 leading-snug">
         {{ title }}
       </h3>
 
-      <!-- Description -->
-      <p class="text-slate-600 dark:text-slate-400 text-sm line-clamp-2 mb-6 leading-relaxed flex-1">
+      <p class="text-[#5c5e62] dark:text-zinc-400 text-sm line-clamp-2 mb-6 leading-relaxed flex-1">
         {{ description }}
       </p>
 
-      <!-- Bottom Meta -->
-      <div class="flex items-center justify-between mt-auto pt-6 border-t border-slate-200 dark:border-white/5">
-        <!-- Instructor -->
-        <div v-if="course.instructor" class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary-500/20 to-accent-500/20 flex items-center justify-center border border-white/5 overflow-hidden">
-             <img 
-              v-if="course.instructor.avatar" 
-              :src="course.instructor.avatar" 
+      <div class="flex items-center justify-between mt-auto pt-4 border-t border-black/[0.06] dark:border-white/10">
+        <div v-if="course.instructor" class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center overflow-hidden">
+            <img
+              v-if="course.instructor.avatar"
+              :src="course.instructor.avatar"
               class="w-full h-full object-cover"
             />
-            <span v-else class="text-white text-[10px] font-bold">{{ course.instructor.name?.charAt(0) }}</span>
+            <span v-else class="text-[#171a20] dark:text-white text-[10px] font-semibold">{{ course.instructor.name?.charAt(0) }}</span>
           </div>
           <div class="flex flex-col">
-            <span class="text-[11px] text-slate-900 dark:text-white font-bold truncate max-w-[100px]">{{ course.instructor.name }}</span>
-            <span class="text-[9px] text-slate-500 font-medium">Instrutor</span>
+            <span class="text-xs text-[#171a20] dark:text-white font-medium truncate max-w-[110px]">{{ course.instructor.name }}</span>
+            <span class="text-[10px] text-[#5c5e62] dark:text-zinc-500">Instrutor</span>
           </div>
         </div>
 
-        <!-- Action -->
         <RouterLink
           :to="`/courses/${course.slug || course._id}`"
-          class="btn btn-secondary dark:text-white !py-2.5 !px-5 text-[11px] font-black active:scale-95 group/btn"
+          class="px-5 py-2 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-xs font-medium transition-colors inline-flex items-center gap-1.5"
         >
           {{ t('courses.card.view') }}
-          <i class="pi pi-arrow-right group-hover/btn:translate-x-1 transition-transform"></i>
+          <i class="pi pi-arrow-right text-[10px]"></i>
         </RouterLink>
       </div>
     </div>
   </div>
 </template>
-

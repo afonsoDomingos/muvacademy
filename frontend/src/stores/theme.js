@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 
 export const useThemeStore = defineStore('theme', () => {
-    const theme = ref('dark')
+    const theme = ref('light')
 
     const isDark = computed(() => theme.value === 'dark')
 
@@ -35,9 +35,7 @@ export const useThemeStore = defineStore('theme', () => {
         if (savedTheme) {
             theme.value = savedTheme
         } else {
-            // Check system preference
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-            theme.value = prefersDark ? 'dark' : 'dark' // Default to dark
+            theme.value = 'light'
         }
         applyTheme()
     }

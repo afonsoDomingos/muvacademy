@@ -1,20 +1,17 @@
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCourseStore } from '@/stores/course'
 import { useContentStore } from '@/stores/content'
-import CourseCard from '@/components/courses/CourseCard.vue'
 import afonsoImg from '@/assets/team/afonso.jpg'
 import gilImg from '@/assets/team/gil.jpg'
 import antonioImg from '@/assets/team/antonio.jpg'
 import ServiceRequestModal from '@/components/services/ServiceRequestModal.vue'
 import api from '@/services/api'
-import { useRoute } from 'vue-router'
-import { watch } from 'vue'
 import Dialog from 'primevue/dialog'
 
-const { t, tm, locale } = useI18n()
+const { t, locale } = useI18n()
 const courseStore = useCourseStore()
 const contentStore = useContentStore()
 const route = useRoute()
@@ -26,35 +23,113 @@ const workshops = ref([])
 const partners = ref([])
 const galleryPhotos = ref([])
 const aboutUs = ref({
-   title: 'MUV Educação e Engenharia',
-   description: 'A MUV é uma empresa moçambicana especializada em Educação, Engenharia e Transformação Digital, comprometida em impulsionar o desenvolvimento sustentável de pessoas e organizações. Acreditamos que educação e tecnologia são os motores do progresso — por isso, unimos formação de excelência e soluções tecnológicas práticas para preparar profissionais e empresas para os desafios do futuro.',
-   image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1600',
-   mission: 'Contribuir para o avanço da educação e da engenharia, oferecendo formações de excelência e soluções consultivas inovadoras, atuando como um hub integrador de marcas, pessoas e conhecimentos que impulsionam o desenvolvimento sustentável.',
-   vision: 'Ser reconhecida como uma referência global em educação técnico-profissional e consultoria em engenharia, impulsionando a inovação, a formação de profissionais qualificados e o sucesso de projetos estratégicos em Moçambique e além-fronteiras.',
-   values: ['Excelência Educacional', 'Inovação', 'Colaboração', 'Integridade', 'Sustentabilidade']
+  title: 'MUV Educação e Engenharia',
+  description:
+    'A MUV é uma empresa moçambicana especializada em Educação, Engenharia e Transformação Digital, comprometida em impulsionar o desenvolvimento sustentável de pessoas e organizações. Acreditamos que educação e tecnologia são os motores do progresso — por isso, unimos formação de excelência e soluções tecnológicas práticas para preparar profissionais e empresas para os desafios do futuro.',
+  image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1600',
+  mission:
+    'Contribuir para o avanço da educação e da engenharia, oferecendo formações de excelência e soluções consultivas inovadoras, atuando como um hub integrador de marcas, pessoas e conhecimentos que impulsionam o desenvolvimento sustentável.',
+  vision:
+    'Ser reconhecida como uma referência global em educação técnico-profissional e consultoria em engenharia, impulsionando a inovação, a formação de profissionais qualificados e o sucesso de projetos estratégicos em Moçambique e além-fronteiras.',
+  values: ['Excelência Educacional', 'Inovação', 'Colaboração', 'Integridade', 'Sustentabilidade']
 })
+
 const loading = ref(true)
 const currentSlide = ref(0)
+const courseSlide = ref(0)
+const serviceSlide = ref(0)
+const coursesTrackRef = ref(null)
+const servicesTrackRef = ref(null)
 let sliderInterval = null
 
+const fallbackServiceImages = [
+  '/images/courses/pvsyst.jpg',
+  '/images/courses/autocad.jpg',
+  '/images/courses/sap.jpg',
+  '/images/courses/gis.jpg'
+]
+
+const showcaseCourses = computed(() => {
+  if (featuredCourses.value && featuredCourses.value.length > 0) {
+    return featuredCourses.value.map((c, idx) => ({
+      id: c._id || c.slug || idx,
+      slug: c.slug || c._id,
+      category: c.categories?.[0] || 'Formação Técnica',
+      title: c.title?.[locale.value] || c.title?.pt || 'Curso Técnico MUV',
+      subtitle: c.shortDescription?.[locale.value] || c.shortDescription?.pt || 'Capacitação prática orientada para o mercado.',
+      price: locale.value === 'en' ? `${(c.priceUSD || 0).toLocaleString()} USD` : `${(c.priceMZN || 0).toLocaleString()} MZN`,
+      image: c.image || fallbackServiceImages[idx % fallbackServiceImages.length],
+      link: `/courses/${c.slug || c._id}`
+    }))
+  }
+  return [
+    {
+      id: 'c-1',
+      category: 'Energia Solar',
+      title: 'Dimensionamento Fotovoltaico com PVsyst',
+      subtitle: 'Projete centrais solares e sistemas híbridos com precisão profissional.',
+      price: 'Ver programa',
+      image: '/images/courses/pvsyst.jpg',
+      link: '/courses'
+    },
+    {
+      id: 'c-2',
+      category: 'Engenharia Civil',
+      title: 'AutoCAD & Modelação Técnica',
+      subtitle: 'Domine desenhos técnicos e projetos de infraestruturas do zero ao avançado.',
+      price: 'Ver programa',
+      image: '/images/courses/autocad.jpg',
+      link: '/courses'
+    },
+    {
+      id: 'c-3',
+      category: 'Geoprocessamento',
+      title: 'Sistemas de Informação Geográfica (GIS)',
+      subtitle: 'Mapeamento, análise espacial e gestão territorial para projetos de engenharia.',
+      price: 'Ver programa',
+      image: '/images/courses/gis.jpg',
+      link: '/courses'
+    },
+    {
+      id: 'c-4',
+      category: 'Gestão Empresarial',
+      title: 'Sistemas SAP & Automação',
+      subtitle: 'Capacitação executiva para operações industriais e corporativas.',
+      price: 'Ver programa',
+      image: '/images/courses/sap.jpg',
+      link: '/courses'
+    }
+  ]
+})
+
+const showcaseServices = computed(() => {
+  return (services.value || []).map((s, idx) => ({
+    ...s,
+    displayTitle: s.title?.[locale.value] || s.title?.pt || s.title || 'Consultoria MUV',
+    displayDescription: s.description?.[locale.value] || s.description?.pt || s.description || '',
+    displayImage: s.image || fallbackServiceImages[idx % fallbackServiceImages.length]
+  }))
+})
+
 const handleAutoScroll = () => {
-    if (route.name === 'about') scrollTo('about')
-    if (route.name === 'services') scrollTo('services')
+  if (route.name === 'about') scrollTo('about')
+  if (route.name === 'services') scrollTo('solutions')
 }
 
 const scrollTo = (id) => {
-    const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: 'smooth' })
 }
 
 watch(() => route.name, () => {
-    handleAutoScroll()
+  handleAutoScroll()
 })
 
 const startSlider = () => {
+  clearInterval(sliderInterval)
   sliderInterval = setInterval(() => {
     nextSlide()
-  }, 6000)
+  }, 6500)
 }
 
 const nextSlide = () => {
@@ -71,8 +146,59 @@ const prevSlide = () => {
 
 const selectSlide = (index) => {
   currentSlide.value = index
-  clearInterval(sliderInterval)
   startSlider()
+}
+
+const scrollCourses = (targetIndex) => {
+  const total = showcaseCourses.value.length
+  if (!coursesTrackRef.value || total <= 0) return
+  const clamped = (targetIndex + total) % total
+  courseSlide.value = clamped
+  const child = coursesTrackRef.value.children[clamped]
+  if (child) {
+    coursesTrackRef.value.scrollTo({
+      left: child.offsetLeft - coursesTrackRef.value.offsetLeft,
+      behavior: 'smooth'
+    })
+  }
+}
+
+const scrollServices = (targetIndex) => {
+  const total = showcaseServices.value.length
+  if (!servicesTrackRef.value || total <= 0) return
+  const clamped = (targetIndex + total) % total
+  serviceSlide.value = clamped
+  const child = servicesTrackRef.value.children[clamped]
+  if (child) {
+    servicesTrackRef.value.scrollTo({
+      left: child.offsetLeft - servicesTrackRef.value.offsetLeft,
+      behavior: 'smooth'
+    })
+  }
+}
+
+const detectActiveSlide = (el) => {
+  if (!el) return 0
+  const scrollLeft = el.scrollLeft
+  const children = Array.from(el.children)
+  let closestIdx = 0
+  let minDiff = Infinity
+  children.forEach((child, idx) => {
+    const diff = Math.abs((child.offsetLeft - el.offsetLeft) - scrollLeft)
+    if (diff < minDiff) {
+      minDiff = diff
+      closestIdx = idx
+    }
+  })
+  return closestIdx
+}
+
+const onCoursesScroll = () => {
+  courseSlide.value = detectActiveSlide(coursesTrackRef.value)
+}
+
+const onServicesScroll = () => {
+  serviceSlide.value = detectActiveSlide(servicesTrackRef.value)
 }
 
 onMounted(async () => {
@@ -87,12 +213,10 @@ onMounted(async () => {
       api.get('/content/settings/partners').catch(e => { console.error('Partners Error:', e); return { data: { data: { setting: null } } } }),
       api.get('/gallery').catch(e => { console.error('Gallery Error:', e); return { data: { data: { photos: [] } } } })
     ])
-    
+
     featuredCourses.value = coursesData || []
-    banners.value = bannersData || []
-    services.value = servicesData || []
     workshops.value = workshopsRes.data?.data?.workshops || []
-    
+
     if (aboutRes.data?.data?.setting?.value) {
       aboutUs.value = aboutRes.data.data.setting.value
     }
@@ -104,43 +228,40 @@ onMounted(async () => {
     if (galleryRes.data?.data?.photos) {
       galleryPhotos.value = galleryRes.data.data.photos
     }
-    
-    // Smooth scroll for pretty URLs
+
     setTimeout(handleAutoScroll, 300)
-    
-    // Default static banners if empty
+
     if (!bannersData || bannersData.length === 0) {
-       banners.value = [
-         {
-           _id: 'default-1',
-           title: { pt: 'MUV Academy 2026', en: 'MUV Academy 2026' },
-           subtitle: { pt: 'Capacitação técnica de elite para profissionais do futuro.', en: 'Elite technical training for future professionals.' },
-           ctaText: { pt: 'Ver Cursos', en: 'See Courses' },
-           ctaLink: '/courses',
-           image: '/images/hero-premium.png'
-         },
-         {
-            _id: 'default-2',
-            title: { pt: 'Infraestrutura & Energia', en: 'Infrastructure & Energy' },
-            subtitle: { pt: 'Soluções completas em Engenharia e Energias Sustentáveis.', en: 'Complete solutions in Engineering and Sustainable Energies.' },
-            ctaText: { pt: 'Consultoria MUV', en: 'MUV Consultancy' },
-            ctaLink: '#consulting',
-            image: '/images/courses/pvsyst.jpg'
-         }
-       ]
+      banners.value = [
+        {
+          _id: 'default-1',
+          title: { pt: 'MUV Academy', en: 'MUV Academy' },
+          subtitle: { pt: 'Capacitação técnica de elite em engenharia, energia e tecnologia.', en: 'Elite technical training in engineering, energy, and technology.' },
+          ctaText: { pt: 'Explorar Cursos', en: 'Explore Courses' },
+          ctaLink: '/courses',
+          image: '/images/hero-premium.png'
+        },
+        {
+          _id: 'default-2',
+          title: { pt: 'Energia & Engenharia', en: 'Energy & Engineering' },
+          subtitle: { pt: 'Soluções completas em energia solar, infraestruturas e consultoria.', en: 'Complete solutions in solar energy, infrastructure, and consultancy.' },
+          ctaText: { pt: 'Solicitar Orçamento', en: 'Request Quote' },
+          ctaLink: '#solutions',
+          image: '/images/courses/pvsyst.jpg'
+        }
+      ]
     } else {
       banners.value = bannersData
     }
 
-    // Default static services if empty
     if (!servicesData || servicesData.length === 0) {
-        services.value = [
-            { id: 1, title: { pt: 'Consultoria Técnica', en: 'Technical Consultancy' }, description: { pt: 'Apoio especializado em infraestruturas e gestão de projetos.', en: 'Specialized support in infrastructure and project management.' }, icon: 'pi pi-briefcase' },
-            { id: 2, title: { pt: 'Energia Solar', en: 'Solar Energy' }, description: { pt: 'Dimensionamento e instalação de sistemas fotovoltaicos.', en: 'Sizing and installation of photovoltaic systems.' }, icon: 'pi pi-sun' },
-            { id: 3, title: { pt: 'Sistemas SAP', en: 'SAP Systems' }, description: { pt: 'Implementação e formação em módulos empresariais de elite.', en: 'Implementation and training in elite business modules.' }, icon: 'pi pi-box' }
-        ]
+      services.value = [
+        { id: 1, title: { pt: 'Energia Solar', en: 'Solar Energy' }, description: { pt: 'Dimensionamento, armazenamento e instalação de sistemas fotovoltaicos para residências e indústrias.', en: 'Sizing, storage, and installation of photovoltaic systems.' }, icon: 'pi pi-sun', image: '/images/courses/pvsyst.jpg' },
+        { id: 2, title: { pt: 'Consultoria Técnica', en: 'Technical Consultancy' }, description: { pt: 'Apoio especializado em infraestruturas, estudos de viabilidade e gestão de projetos.', en: 'Specialized support in infrastructure and project management.' }, icon: 'pi pi-briefcase', image: '/images/courses/autocad.jpg' },
+        { id: 3, title: { pt: 'Sistemas SAP', en: 'SAP Systems' }, description: { pt: 'Implementação e formação em módulos empresariais de alta performance.', en: 'Implementation and training in elite business modules.' }, icon: 'pi pi-box', image: '/images/courses/sap.jpg' }
+      ]
     } else {
-        services.value = servicesData
+      services.value = servicesData
     }
 
     startSlider()
@@ -168,7 +289,6 @@ const team = [
   { id: 'antonio', image: antonioImg }
 ]
 
-const error = ref(null)
 const showServiceModal = ref(false)
 const selectedService = ref(null)
 
@@ -185,7 +305,6 @@ const openWorkshopImage = (workshop) => {
   showWorkshopImageModal.value = true
 }
 
-// Gallery lightbox
 const showGalleryModal = ref(false)
 const selectedGalleryPhoto = ref(null)
 
@@ -202,199 +321,447 @@ const galleryCategories = {
   evento: 'Evento',
   outro: 'Outro'
 }
+
+const isHashLink = (link) => typeof link === 'string' && link.startsWith('#')
+const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('http://') || link.startsWith('https://'))
 </script>
 
 <template>
-  <div class="bg-mesh min-h-screen">
-    <!-- Hero Slider Section -->
-    <section class="relative min-h-[95vh] flex items-center overflow-hidden">
-      <!-- Animated Background elements -->
-      <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary-500/10 rounded-full blur-[120px] animate-pulse"></div>
-      <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent-500/10 rounded-full blur-[120px] animate-pulse" style="animation-delay: 2s"></div>
-
-      <!-- Carousel Items -->
+  <div class="bg-white dark:bg-[#0a0a0c] min-h-screen transition-colors duration-200 pb-16">
+    <!-- 1. HERO FULL-BLEED BANNER CAROUSEL (Tesla-inspired) -->
+    <section class="relative h-[74vh] min-h-[520px] max-h-[780px] w-full overflow-hidden bg-[#0a0a0c]">
       <transition-group name="fade" tag="div" class="absolute inset-0">
-        <div 
-          v-for="(banner, index) in banners" 
+        <div
+          v-for="(banner, index) in banners"
           :key="banner._id"
           v-show="currentSlide === index"
-          class="absolute inset-0 flex items-center"
+          class="absolute inset-0"
         >
-          <!-- Background Image with Overlay -->
-          <div class="absolute inset-0 z-0">
-            <img :src="banner.image" class="w-full h-full object-cover opacity-30" loading="lazy" />
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent"></div>
-          </div>
+          <!-- Backdrop Image -->
+          <img
+            :src="banner.image"
+            :alt="banner.title?.[locale] || banner.title?.pt"
+            class="w-full h-full object-cover object-center"
+          />
+          <!-- Architectural Contrast Scrim -->
+          <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-black/75"></div>
 
-          <!-- Content -->
-          <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
-            <div class="max-w-4xl">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-500/10 border border-primary-500/20 text-primary-400 text-xs font-bold tracking-widest uppercase mb-8 animate-fade-in">
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></span>
-                </span>
-                MUV ACADEMY 2026
-              </div>
-              
-              <h1 class="text-5xl sm:text-7xl lg:text-8xl font-display font-bold text-white mb-8 tracking-tighter animate-fade-in leading-tight">
-                <span class="gradient-text">{{ banner.title?.[locale] || banner.title?.pt }}</span>
-              </h1>
-              
-              <p class="text-xl sm:text-2xl text-slate-400 mb-12 leading-relaxed animate-slide-up" style="animation-delay: 0.2s">
-                {{ banner.subtitle?.[locale] || banner.subtitle?.pt }}
-              </p>
-              
-              <div class="flex flex-col sm:flex-row gap-6 animate-slide-up" style="animation-delay: 0.4s">
-                <RouterLink :to="banner.ctaLink" class="btn btn-primary text-lg px-10 py-5">
-                  <i class="pi pi-bolt text-xl"></i>
-                  {{ banner.ctaText?.[locale] || banner.ctaText?.pt }}
-                </RouterLink>
-                <a href="#services" class="btn btn-secondary text-lg px-10 py-5 !text-white">
-                  Saiba Mais
-                </a>
-              </div>
+          <!-- Top-Centered Headline & Dual Buttons -->
+          <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 text-center">
+            <h1 class="text-4xl sm:text-6xl lg:text-[64px] font-display font-semibold text-white tracking-tight leading-[1.08] drop-shadow-sm">
+              {{ banner.title?.[locale] || banner.title?.pt }}
+            </h1>
+            <p class="text-sm sm:text-lg text-white/90 font-normal mt-3 mb-7 max-w-2xl mx-auto leading-relaxed">
+              {{ banner.subtitle?.[locale] || banner.subtitle?.pt }}
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+              <a
+                v-if="isHashLink(banner.ctaLink)"
+                :href="banner.ctaLink"
+                class="w-full sm:w-auto min-w-[196px] px-8 py-2.5 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-sm font-medium transition-colors text-center"
+              >
+                {{ banner.ctaText?.[locale] || banner.ctaText?.pt }}
+              </a>
+              <a
+                v-else-if="isExternalLink(banner.ctaLink)"
+                :href="banner.ctaLink"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full sm:w-auto min-w-[196px] px-8 py-2.5 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-sm font-medium transition-colors text-center"
+              >
+                {{ banner.ctaText?.[locale] || banner.ctaText?.pt }}
+              </a>
+              <RouterLink
+                v-else
+                :to="banner.ctaLink || '/courses'"
+                class="w-full sm:w-auto min-w-[196px] px-8 py-2.5 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-sm font-medium transition-colors text-center"
+              >
+                {{ banner.ctaText?.[locale] || banner.ctaText?.pt }}
+              </RouterLink>
+
+              <a
+                href="#solutions"
+                class="w-full sm:w-auto min-w-[196px] px-8 py-2.5 rounded-[4px] bg-white hover:bg-[#f4f4f4] text-[#171a20] text-sm font-medium transition-colors text-center"
+              >
+                Saber mais
+              </a>
             </div>
           </div>
         </div>
       </transition-group>
 
-      <!-- Slider Controls -->
-      <div v-if="banners.length > 1" class="absolute bottom-10 left-12 z-20 flex gap-4">
-        <button @click="prevSlide" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-white/10 transition-colors">
-          <i class="pi pi-chevron-left"></i>
-        </button>
-        <button @click="nextSlide" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-white/10 transition-colors">
-          <i class="pi pi-chevron-right"></i>
-        </button>
-      </div>
+      <!-- Left & Right Edge Arrow Controls -->
+      <button
+        v-if="banners.length > 1"
+        @click="prevSlide"
+        aria-label="Slide anterior"
+        class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-[4px] bg-white/85 hover:bg-white text-[#171a20] flex items-center justify-center shadow-md transition-all"
+      >
+        <i class="pi pi-chevron-left text-xs"></i>
+      </button>
+      <button
+        v-if="banners.length > 1"
+        @click="nextSlide"
+        aria-label="Próximo slide"
+        class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-[4px] bg-white/85 hover:bg-white text-[#171a20] flex items-center justify-center shadow-md transition-all"
+      >
+        <i class="pi pi-chevron-right text-xs"></i>
+      </button>
 
-      <!-- Indicators -->
-      <div v-if="banners.length > 1" class="absolute bottom-14 right-12 z-20 flex gap-2">
-        <button 
-          v-for="(b, i) in banners" :key="i"
+      <!-- Bottom Center Pagination Dots -->
+      <div v-if="banners.length > 1" class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+        <button
+          v-for="(b, i) in banners"
+          :key="i"
           @click="selectSlide(i)"
-          class="h-1.5 transition-all duration-500 rounded-full"
-          :class="currentSlide === i ? 'w-10 bg-primary-500' : 'w-4 bg-white/20 hover:bg-white/40'"
+          :aria-label="`Ir para banner ${i + 1}`"
+          class="w-2.5 h-2.5 rounded-full transition-all"
+          :class="currentSlide === i ? 'bg-white scale-110' : 'bg-white/40 hover:bg-white/70'"
         ></button>
       </div>
-
-      <!-- Scroll Down Indicator -->
-      <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 hidden lg:block group">
-        <a href="#services" class="flex flex-col items-center gap-3">
-          <span class="text-[9px] font-bold tracking-[0.4em] uppercase text-white/30 group-hover:text-primary-400 transition-colors">Role para Ver Mais</span>
-          <div class="w-5 h-8 rounded-full border border-white/20 flex justify-center p-1 group-hover:border-primary-500/40 transition-colors">
-            <div class="w-1 h-1.5 bg-primary-500 rounded-full animate-mouse-scroll"></div>
-          </div>
-        </a>
-      </div>
     </section>
 
-    <!-- Services Section -->
-    <section id="services" class="py-16 lg:py-32 relative overflow-hidden bg-slate-950/20">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-2 gap-12 lg:gap-24 items-center">
-          <div>
-            <h2 class="text-accent-400 font-bold tracking-[0.3em] uppercase text-xs mb-4">MUV Além do Ensino</h2>
-            <h3 class="text-4xl sm:text-6xl font-display font-bold mb-8 text-white leading-tight">
-              Consultoria & Soluções em <span class="gradient-text">Engenharia</span>
-            </h3>
-            <p class="text-xl text-slate-400 mb-10 leading-relaxed">
-              Não somos apenas uma academia. Somos parceiros estratégicos para o desenvolvimento tecnológico de Moçambique, fornecendo sistemas de energia e inteligência técnica.
-            </p>
-            
-            <div class="grid sm:grid-cols-2 gap-4 mb-12">
-              <div 
-                v-for="service in services" 
-                :key="service._id || service.id" 
-                class="p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-primary-500/30 group transition-all cursor-pointer"
-                @click="openServiceModal(service)"
-              >
-                <div class="w-12 h-12 rounded-xl bg-primary-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <i :class="service.icon" class="text-primary-400 text-xl"></i>
-                </div>
-                <h4 class="text-white font-bold mb-2">{{ service.title?.[locale] || service.title?.pt }}</h4>
-                <p class="text-slate-500 text-sm mb-4">{{ service.description?.[locale] || service.description?.pt }}</p>
-                <span class="text-primary-400 text-xs font-bold uppercase tracking-widest flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  Solicitar <i class="pi pi-arrow-right text-[10px]"></i>
-                </span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-6">
-              <button @click="openServiceModal({title: {pt: 'Consultoria Geral', en: 'General Consultancy'}})" class="btn btn-accent px-10 py-5">
-                Solicitar Consultoria
-              </button>
-            </div>
-          </div>
-
-          <div class="relative group">
-            <div class="absolute -inset-4 bg-gradient-to-r from-primary-500 to-accent-500 rounded-[40px] opacity-20 blur-2xl group-hover:opacity-40 transition-opacity duration-1000"></div>
-            <div class="relative glass-card p-16 rounded-[40px] border-white/20 flex flex-col justify-center items-center text-center">
-              <div class="w-32 h-32 rounded-3xl bg-white/5 border border-white/10 shadow-2xl flex items-center justify-center mb-10">
-                <i class="pi pi-briefcase text-6xl text-accent-400"></i>
-              </div>
-              <h4 class="text-3xl font-bold mb-4 text-white">Parceria de Elite</h4>
-              <p class="text-slate-400 text-lg leading-relaxed">Desenvolvemos inteligência técnica para as maiores infraestruturas de Moçambique.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Features Section (Simplified for Focus) -->
-    <section id="features" class="py-12 lg:py-24 border-y border-white/5">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row flex-wrap justify-between gap-8 md:gap-12">
-         <div v-for="feat in [
-           { icon: 'pi pi-verified', text: 'Certificação Internacional' },
-           { icon: 'pi pi-sun', text: 'Soluções de Energia Verde' },
-           { icon: 'pi pi-users', text: 'Suporte Técnico 24/7' },
-           { icon: 'pi pi-book', text: 'Conteúdo de Elite' }
-         ]" :key="feat.text" class="flex items-center gap-4">
-           <i :class="feat.icon" class="text-primary-400 text-2xl"></i>
-           <span class="text-white font-bold tracking-wide uppercase text-xs">{{ feat.text }}</span>
-         </div>
-      </div>
-    </section>
-
-    <!-- Workshops Section -->
-    <section v-if="workshops.length > 0" class="py-16 lg:py-32 bg-slate-900/40 relative overflow-hidden">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
-          <div class="max-w-2xl">
-            <h3 class="text-primary-400 font-bold tracking-[0.3em] uppercase text-xs mb-4">MUV Eventos</h3>
-            <h2 class="text-4xl sm:text-6xl font-display font-bold text-white tracking-tighter">Workshops Semanais</h2>
-            <p class="text-slate-400 text-lg mt-6">Promoção de inteligência técnica e networking de elite.</p>
-          </div>
-          <RouterLink to="/courses" class="btn btn-primary !py-3 !px-8 text-sm group shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.5)] transition-shadow">
-            Ver Todos Eventos <i class="pi pi-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+    <!-- 2. FEATURED COURSES CAROUSEL (Large Photographic Cards + Peek + Dots) -->
+    <section class="pt-8 pb-6 bg-white dark:bg-[#0a0a0c]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg sm:text-xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+            {{ t('home.courses.title') }}
+          </h2>
+          <RouterLink
+            to="/courses"
+            class="text-xs sm:text-sm font-medium text-[#393c41] dark:text-zinc-300 hover:text-[#3e6ae1] dark:hover:text-[#5c87ea] transition-colors inline-flex items-center gap-1.5"
+          >
+            {{ t('home.courses.viewAll') }} <i class="pi pi-arrow-right text-[11px]"></i>
           </RouterLink>
         </div>
 
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div v-for="workshop in workshops" :key="workshop._id" class="glass-card group flex flex-col overflow-hidden hover:border-primary-500/50 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_10px_40px_-10px_rgba(16,185,129,0.2)]">
-            <div @click="openWorkshopImage(workshop)" class="cursor-pointer relative aspect-square w-full overflow-hidden bg-white/5 flex items-center justify-center p-2">
-              <img :src="workshop.image" class="w-full h-full object-contain transition-transform duration-700 drop-shadow-xl" loading="lazy" />
-              <!-- Hover Overlay -->
-              <div class="absolute inset-0 bg-slate-900/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
-                <i class="pi pi-search-plus text-5xl text-white"></i>
+        <div class="relative group">
+          <div
+            ref="coursesTrackRef"
+            @scroll="onCoursesScroll"
+            class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+          >
+            <div
+              v-for="(course, idx) in showcaseCourses"
+              :key="course.id"
+              class="relative w-[88%] sm:w-[68%] lg:w-[62%] shrink-0 snap-start rounded-xl overflow-hidden bg-[#171a20] h-[340px] sm:h-[420px] group/card"
+            >
+              <img
+                :src="course.image"
+                :alt="course.title"
+                class="w-full h-full object-cover group-hover/card:scale-[1.03] transition-transform duration-700"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35"></div>
+
+              <!-- Top-left Category Label -->
+              <div class="absolute top-5 left-6 right-6 flex items-center justify-between">
+                <span class="text-xs font-medium text-white/95 tracking-wide">
+                  {{ course.category }}
+                </span>
+                <span class="text-xs font-semibold text-white bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-[4px]">
+                  {{ course.price }}
+                </span>
+              </div>
+
+              <!-- Bottom-left Title & Rectangular CTAs -->
+              <div class="absolute bottom-6 left-6 right-6">
+                <h3 class="text-2xl sm:text-3xl font-display font-semibold text-white tracking-tight mb-1.5 line-clamp-1">
+                  {{ course.title }}
+                </h3>
+                <p class="text-xs sm:text-sm text-white/85 mb-5 max-w-xl line-clamp-2">
+                  {{ course.subtitle }}
+                </p>
+                <div class="flex flex-wrap gap-3">
+                  <RouterLink
+                    :to="course.link"
+                    class="px-6 py-2 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-xs sm:text-sm font-medium transition-colors"
+                  >
+                    Ver Curso
+                  </RouterLink>
+                  <button
+                    @click="openServiceModal({ title: { pt: course.title, en: course.title } })"
+                    class="px-6 py-2 rounded-[4px] bg-white hover:bg-[#f4f4f4] text-[#171a20] text-xs sm:text-sm font-medium transition-colors"
+                  >
+                    Saber mais
+                  </button>
+                </div>
               </div>
             </div>
-            <div class="p-8 flex-1 flex flex-col">
-              <div class="mb-4 self-start px-4 py-1.5 bg-primary-500/20 text-primary-400 text-[10px] font-black uppercase tracking-widest rounded-md border border-primary-500/30">
-                {{ new Date(workshop.date).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }}
+          </div>
+
+          <!-- Track Arrow Buttons -->
+          <button
+            v-if="showcaseCourses.length > 1"
+            @click="scrollCourses(courseSlide - 1)"
+            aria-label="Curso anterior"
+            class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-[4px] bg-white/90 hover:bg-white text-[#171a20] items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <i class="pi pi-chevron-left text-xs"></i>
+          </button>
+          <button
+            v-if="showcaseCourses.length > 1"
+            @click="scrollCourses(courseSlide + 1)"
+            aria-label="Próximo curso"
+            class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-[4px] bg-white/90 hover:bg-white text-[#171a20] items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <i class="pi pi-chevron-right text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Centered Carousel Dots (Screenshot 2 style) -->
+        <div v-if="showcaseCourses.length > 1" class="flex justify-center items-center gap-2.5 mt-4">
+          <button
+            v-for="(c, i) in showcaseCourses"
+            :key="c.id"
+            @click="scrollCourses(i)"
+            :aria-label="`Curso ${i + 1}`"
+            class="w-2.5 h-2.5 rounded-full transition-colors"
+            :class="courseSlide === i ? 'bg-[#171a20] dark:bg-white' : 'bg-[#d0d1d2] dark:bg-white/25 hover:bg-[#8e9094]'"
+          ></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TWO-COLUMN SPLIT PROMO CARDS (Screenshot 2: Inventário / Loja Tesla style) -->
+    <section class="py-6 bg-white dark:bg-[#0a0a0c]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Card 1: Academia & Formações -->
+          <div class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 min-h-[240px] border border-black/[0.04] dark:border-white/10">
+            <div class="sm:col-span-7 p-7 sm:p-9 flex flex-col justify-between">
+              <div>
+                <h3 class="text-2xl sm:text-[28px] font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+                  Academia & Cursos
+                </h3>
+                <p class="text-sm text-[#393c41] dark:text-zinc-400 mt-2.5 leading-relaxed">
+                  Encontre formações técnicas certificadas e workshops práticos disponíveis imediatamente.
+                </p>
               </div>
-              <h4 class="text-2xl font-bold text-white mb-4 group-hover:text-primary-400 transition-colors">{{ workshop.title[locale] }}</h4>
-              <p class="text-slate-400 text-sm leading-relaxed mb-8 line-clamp-2">{{ workshop.description[locale] }}</p>
-              
-              <div class="flex items-center justify-between mt-auto">
-                 <div class="flex items-center gap-2 text-slate-500">
-                    <i class="pi pi-map-marker text-xs"></i>
-                    <span class="text-[10px] font-bold uppercase tracking-widest">{{ workshop.location[locale] }}</span>
-                 </div>
-                 <a :href="workshop.link" target="_blank" class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-primary-500 hover:border-primary-500 transition-all">
-                    <i class="pi pi-arrow-up-right"></i>
-                 </a>
+              <div class="flex flex-wrap gap-3 mt-6">
+                <RouterLink
+                  to="/courses"
+                  class="px-7 py-2.5 rounded-[4px] bg-white dark:bg-zinc-800 hover:bg-[#e8e8ea] dark:hover:bg-zinc-700 text-[#171a20] dark:text-white text-xs sm:text-sm font-medium border border-black/[0.08] dark:border-white/10 transition-colors"
+                >
+                  Ver Cursos
+                </RouterLink>
+                <a
+                  href="#workshops"
+                  class="px-7 py-2.5 rounded-[4px] bg-white dark:bg-zinc-800 hover:bg-[#e8e8ea] dark:hover:bg-zinc-700 text-[#171a20] dark:text-white text-xs sm:text-sm font-medium border border-black/[0.08] dark:border-white/10 transition-colors"
+                >
+                  Workshops
+                </a>
+              </div>
+            </div>
+            <div class="sm:col-span-5 h-52 sm:h-auto relative overflow-hidden">
+              <img
+                src="/images/courses/autocad.jpg"
+                alt="Academia MUV"
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          <!-- Card 2: Loja MUV -->
+          <div class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 min-h-[240px] border border-black/[0.04] dark:border-white/10">
+            <div class="sm:col-span-7 p-7 sm:p-9 flex flex-col justify-between">
+              <div>
+                <h3 class="text-2xl sm:text-[28px] font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+                  Loja MUV
+                </h3>
+                <p class="text-sm text-[#393c41] dark:text-zinc-400 mt-2.5 leading-relaxed">
+                  Adquira painéis solares, soluções de iluminação, inversores e equipamentos da marca MUV.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-3 mt-6">
+                <RouterLink
+                  to="/vendas"
+                  class="px-7 py-2.5 rounded-[4px] bg-white dark:bg-zinc-800 hover:bg-[#e8e8ea] dark:hover:bg-zinc-700 text-[#171a20] dark:text-white text-xs sm:text-sm font-medium border border-black/[0.08] dark:border-white/10 transition-colors"
+                >
+                  Comprar agora
+                </RouterLink>
+              </div>
+            </div>
+            <div class="sm:col-span-5 h-52 sm:h-auto relative overflow-hidden">
+              <img
+                src="/images/courses/pvsyst.jpg"
+                alt="Loja MUV"
+                class="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SOLUTIONS & ENERGY CAROUSEL (Screenshot 3: Powerwall / Megapack style) -->
+    <section id="solutions" class="py-10 bg-white dark:bg-[#0a0a0c]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400 mb-1">
+              MUV Engenharia & Energia
+            </p>
+            <h2 class="text-2xl sm:text-3xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+              Consultoria & Soluções Tecnológicas
+            </h2>
+          </div>
+          <RouterLink
+            to="/services"
+            class="text-xs sm:text-sm font-medium text-[#393c41] dark:text-zinc-300 hover:text-[#3e6ae1] transition-colors inline-flex items-center gap-1.5"
+          >
+            Todos os serviços <i class="pi pi-arrow-right text-[11px]"></i>
+          </RouterLink>
+        </div>
+
+        <div class="relative group">
+          <div
+            ref="servicesTrackRef"
+            @scroll="onServicesScroll"
+            class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
+          >
+            <div
+              v-for="service in showcaseServices"
+              :key="service._id || service.id"
+              class="relative w-[88%] lg:w-[68%] shrink-0 snap-start rounded-xl overflow-hidden h-[400px] sm:h-[500px] bg-[#171a20] group/srv"
+            >
+              <img
+                :src="service.displayImage"
+                :alt="service.displayTitle"
+                class="w-full h-full object-cover group-hover/srv:scale-[1.03] transition-transform duration-700"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
+
+              <div class="absolute bottom-7 left-7 right-7">
+                <h3 class="text-3xl sm:text-4xl font-display font-semibold text-white tracking-tight">
+                  {{ service.displayTitle }}
+                </h3>
+                <p class="text-sm sm:text-base text-white/90 mt-1.5 mb-5 max-w-xl line-clamp-2">
+                  {{ service.displayDescription }}
+                </p>
+                <div class="flex flex-wrap gap-3">
+                  <button
+                    @click="openServiceModal(service)"
+                    class="px-7 py-2.5 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-xs sm:text-sm font-medium transition-colors"
+                  >
+                    Solicite um orçamento
+                  </button>
+                  <RouterLink
+                    to="/services"
+                    class="px-7 py-2.5 rounded-[4px] bg-white hover:bg-[#f4f4f4] text-[#171a20] text-xs sm:text-sm font-medium transition-colors"
+                  >
+                    Saber mais
+                  </RouterLink>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next/Prev Arrow Controls -->
+          <button
+            v-if="showcaseServices.length > 1"
+            @click="scrollServices(serviceSlide - 1)"
+            aria-label="Solução anterior"
+            class="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-[4px] bg-white/90 hover:bg-white text-[#171a20] items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+          >
+            <i class="pi pi-chevron-left text-xs"></i>
+          </button>
+          <button
+            v-if="showcaseServices.length > 1"
+            @click="scrollServices(serviceSlide + 1)"
+            aria-label="Próxima solução"
+            class="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-[4px] bg-white/90 hover:bg-white text-[#171a20] items-center justify-center shadow-md"
+          >
+            <i class="pi pi-chevron-right text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Centered Dots -->
+        <div v-if="showcaseServices.length > 1" class="flex justify-center items-center gap-2.5 mt-4">
+          <button
+            v-for="(s, i) in showcaseServices"
+            :key="s._id || s.id || i"
+            @click="scrollServices(i)"
+            :aria-label="`Solução ${i + 1}`"
+            class="w-2.5 h-2.5 rounded-full transition-colors"
+            :class="serviceSlide === i ? 'bg-[#171a20] dark:bg-white' : 'bg-[#d0d1d2] dark:bg-white/25 hover:bg-[#8e9094]'"
+          ></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FEATURE STRIP (Minimalist Architectural Bar) -->
+    <section class="py-10 border-y border-black/[0.06] dark:border-white/10 bg-[#f4f4f4] dark:bg-[#141416]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div
+          v-for="feat in [
+            { icon: 'pi pi-verified', title: 'Certificação Internacional', desc: 'Formação técnica reconhecida pelo mercado.' },
+            { icon: 'pi pi-sun', title: 'Energia Sustentável', desc: 'Sistemas fotovoltaicos e eficiência energética.' },
+            { icon: 'pi pi-users', title: 'Suporte Técnico', desc: 'Acompanhamento especializado em cada etapa.' },
+            { icon: 'pi pi-book', title: 'Conteúdo Prático', desc: 'Projetos reais de engenharia e gestão.' }
+          ]"
+          :key="feat.title"
+          class="flex items-start gap-3.5"
+        >
+          <i :class="feat.icon" class="text-[#3e6ae1] text-lg mt-0.5"></i>
+          <div>
+            <p class="text-sm font-semibold text-[#171a20] dark:text-white">{{ feat.title }}</p>
+            <p class="text-xs text-[#5c5e62] dark:text-zinc-400 mt-0.5 leading-relaxed">{{ feat.desc }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. WORKSHOPS SECTION -->
+    <section id="workshops" v-if="workshops.length > 0" class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div class="flex flex-col md:flex-row justify-between md:items-end mb-10 gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400 mb-1.5">MUV Eventos</p>
+            <h2 class="text-3xl sm:text-4xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">Workshops Semanais</h2>
+          </div>
+          <RouterLink to="/courses" class="btn btn-secondary text-xs">
+            Ver Todos Eventos <i class="pi pi-arrow-right text-[11px]"></i>
+          </RouterLink>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            v-for="workshop in workshops"
+            :key="workshop._id"
+            class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.05] dark:border-white/10 flex flex-col group"
+          >
+            <div @click="openWorkshopImage(workshop)" class="cursor-pointer relative aspect-square w-full overflow-hidden bg-white dark:bg-black/30 flex items-center justify-center p-2">
+              <img :src="workshop.image" class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+              <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                <i class="pi pi-search-plus text-3xl text-white"></i>
+              </div>
+            </div>
+            <div class="p-6 flex-1 flex flex-col">
+              <span class="self-start text-[11px] font-semibold uppercase tracking-wider text-[#3e6ae1] mb-2">
+                {{ new Date(workshop.date).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }}
+              </span>
+              <h3 class="text-lg font-semibold text-[#171a20] dark:text-white mb-2">{{ workshop.title[locale] }}</h3>
+              <p class="text-[#5c5e62] dark:text-zinc-400 text-sm leading-relaxed mb-6 line-clamp-2">{{ workshop.description[locale] }}</p>
+
+              <div class="flex items-center justify-between mt-auto pt-4 border-t border-black/[0.06] dark:border-white/10">
+                <div class="flex items-center gap-1.5 text-[#5c5e62] dark:text-zinc-400 text-xs">
+                  <i class="pi pi-map-marker text-[11px]"></i>
+                  <span>{{ workshop.location[locale] }}</span>
+                </div>
+                <a
+                  :href="workshop.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-4 py-1.5 rounded-[4px] bg-[#171a20] dark:bg-white text-white dark:text-[#171a20] text-xs font-medium hover:opacity-90 transition-opacity"
+                >
+                  Inscrever
+                </a>
               </div>
             </div>
           </div>
@@ -402,239 +769,237 @@ const galleryCategories = {
       </div>
     </section>
 
-    <!-- Mission / Vision / Values Section -->
-    <section id="about" class="py-16 lg:py-32 relative overflow-hidden bg-white/5 border-y border-white/5">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center mb-16 lg:mb-24">
-          <div class="relative">
-            <h3 class="text-primary-400 font-bold tracking-[0.3em] uppercase text-xs mb-4">A Nossa Identidade</h3>
-            <h2 class="text-4xl sm:text-6xl font-display font-bold text-white tracking-tighter leading-tight">
+    <!-- 7. ABOUT / IDENTITY & STATS -->
+    <section id="about" class="py-16 lg:py-24 bg-[#f4f4f4] dark:bg-[#141416] border-y border-black/[0.06] dark:border-white/10">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div class="lg:col-span-6">
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400 mb-2">A Nossa Identidade</p>
+            <h2 class="text-3xl sm:text-5xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight leading-tight">
               {{ aboutUs.title }}
             </h2>
-            <p class="text-slate-400 text-lg mt-8 leading-relaxed mb-12 whitespace-pre-line">
+            <p class="text-[#393c41] dark:text-zinc-300 text-base mt-5 leading-relaxed whitespace-pre-line">
               {{ aboutUs.description }}
             </p>
-            <div class="relative rounded-[2rem] overflow-hidden group aspect-video shadow-2xl border border-white/10">
-               <img :src="aboutUs.image" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" />
-               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
-               <div class="absolute bottom-6 left-6 flex items-center gap-2">
-                  <div class="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse"></div>
-                  <span class="text-[10px] font-black uppercase tracking-[0.2em] text-white">Engenharia de Excelência</span>
-               </div>
+
+            <div class="grid sm:grid-cols-2 gap-4 mt-8">
+              <div class="bg-white dark:bg-[#0a0a0c] p-6 rounded-lg border border-black/[0.06] dark:border-white/10">
+                <h3 class="text-sm font-semibold text-[#171a20] dark:text-white mb-2 flex items-center gap-2">
+                  <i class="pi pi-compass text-[#3e6ae1]"></i> Missão
+                </h3>
+                <p class="text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed whitespace-pre-line">{{ aboutUs.mission }}</p>
+              </div>
+              <div class="bg-white dark:bg-[#0a0a0c] p-6 rounded-lg border border-black/[0.06] dark:border-white/10">
+                <h3 class="text-sm font-semibold text-[#171a20] dark:text-white mb-2 flex items-center gap-2">
+                  <i class="pi pi-eye text-[#3e6ae1]"></i> Visão
+                </h3>
+                <p class="text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed whitespace-pre-line">{{ aboutUs.vision }}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mt-6">
+              <span
+                v-for="val in aboutUs.values"
+                :key="val"
+                class="px-3 py-1 rounded-[4px] bg-white dark:bg-white/5 border border-black/[0.08] dark:border-white/10 text-xs font-medium text-[#171a20] dark:text-zinc-200"
+              >
+                {{ val }}
+              </span>
             </div>
           </div>
-          <div class="grid sm:grid-cols-2 gap-6">
-             <div class="glass-card p-8 group hover:bg-primary-500/10 transition-all duration-500 border-white/10 hover:border-primary-500/40">
-                <div class="w-12 h-12 rounded-xl bg-primary-500/10 flex items-center justify-center text-primary-400 mb-6 group-hover:scale-110 transition-transform">
-                   <i class="pi pi-target text-xl"></i>
-                </div>
-                <h4 class="text-white font-bold mb-3">Missão</h4>
-                <p class="text-slate-500 text-[11px] leading-relaxed italic whitespace-pre-line">{{ aboutUs.mission }}</p>
-             </div>
-             <div class="glass-card p-8 group hover:bg-accent-500/10 transition-all duration-500 border-white/10 hover:border-accent-500/40">
-                <div class="w-12 h-12 rounded-xl bg-accent-500/10 flex items-center justify-center text-accent-400 mb-6 group-hover:scale-110 transition-transform">
-                   <i class="pi pi-eye text-xl"></i>
-                </div>
-                <h4 class="text-white font-bold mb-3">Visão</h4>
-                <p class="text-slate-500 text-[11px] leading-relaxed italic whitespace-pre-line">{{ aboutUs.vision }}</p>
-             </div>
-             <div class="glass-card p-8 sm:col-span-2 group hover:bg-white/10 transition-all duration-500 border-white/10 hover:border-white/20">
-                <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center text-white mb-6 group-hover:scale-110 transition-transform">
-                   <i class="pi pi-verified text-xl"></i>
-                </div>
-                <h4 class="text-white font-bold mb-3 uppercase tracking-tighter">Os Nossos Valores</h4>
-                <div class="flex flex-wrap gap-x-8 gap-y-4">
-                   <div v-for="val in aboutUs.values" :key="val" class="flex items-center gap-2">
-                       <div class="w-1.5 h-1.5 rounded-full bg-primary-500"></div>
-                       <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-300">{{ val }}</span>
-                   </div>
-                </div>
-             </div>
+
+          <div class="lg:col-span-6 space-y-6">
+            <div class="rounded-xl overflow-hidden aspect-video border border-black/[0.06] dark:border-white/10 shadow-sm">
+              <img :src="aboutUs.image" alt="MUV Engenharia" class="w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div
+                v-for="stat in stats"
+                :key="stat.key"
+                class="bg-white dark:bg-[#0a0a0c] p-5 rounded-lg border border-black/[0.06] dark:border-white/10 text-center"
+              >
+                <div class="text-2xl sm:text-3xl font-display font-semibold text-[#171a20] dark:text-white">{{ stat.value }}</div>
+                <div class="text-xs text-[#5c5e62] dark:text-zinc-400 mt-1">{{ t(`home.stats.${stat.key}`) }}</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Partners Infinite Scroll -->
-    <section v-if="partners.length > 0" class="py-12 border-b border-white/5 bg-slate-950/40 relative overflow-hidden flex flex-col justify-center">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 text-center w-full z-10">
-        <h3 class="text-slate-500 font-bold tracking-[0.3em] uppercase text-xs">Os Nossos Parceiros e Clientes</h3>
+    <!-- 8. PARTNERS INFINITE SCROLL -->
+    <section v-if="partners.length > 0" class="py-12 border-b border-black/[0.06] dark:border-white/10 bg-white dark:bg-[#0a0a0c] relative overflow-hidden">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 mb-8 text-center">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400">
+          Parceiros & Clientes Institucionais
+        </p>
       </div>
-      
-      <!-- Gradient Masks -->
-      <div class="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-mesh to-transparent z-10 pointer-events-none"></div>
-      <div class="absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-mesh to-transparent z-10 pointer-events-none"></div>
-
       <div class="flex overflow-hidden group w-full">
-        <div class="animate-scroll shrink-0 flex gap-20 min-w-full items-center justify-around group-hover:[animation-play-state:paused] px-10">
-          <div v-for="(p, i) in partners" :key="'A'+i" class="w-40 h-16 grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all flex items-center justify-center cursor-pointer">
-             <img v-if="p.image" :src="p.image" :alt="p.name" class="max-w-full max-h-full object-contain" />
-             <span v-else class="text-xl font-bold">{{ p.name }}</span>
+        <div class="animate-scroll shrink-0 flex gap-16 min-w-full items-center justify-around group-hover:[animation-play-state:paused] px-8">
+          <div v-for="(p, i) in partners" :key="'A' + i" class="w-36 h-14 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all flex items-center justify-center">
+            <img v-if="p.image" :src="p.image" :alt="p.name" class="max-w-full max-h-full object-contain" />
+            <span v-else class="text-base font-semibold text-[#171a20] dark:text-white">{{ p.name }}</span>
           </div>
         </div>
-        <div class="animate-scroll shrink-0 flex gap-20 min-w-full items-center justify-around group-hover:[animation-play-state:paused] px-10" aria-hidden="true">
-          <div v-for="(p, i) in partners" :key="'B'+i" class="w-40 h-16 grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all flex items-center justify-center cursor-pointer">
-             <img v-if="p.image" :src="p.image" :alt="p.name" class="max-w-full max-h-full object-contain" />
-             <span v-else class="text-xl font-bold">{{ p.name }}</span>
+        <div class="animate-scroll shrink-0 flex gap-16 min-w-full items-center justify-around group-hover:[animation-play-state:paused] px-8" aria-hidden="true">
+          <div v-for="(p, i) in partners" :key="'B' + i" class="w-36 h-14 grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all flex items-center justify-center">
+            <img v-if="p.image" :src="p.image" :alt="p.name" class="max-w-full max-h-full object-contain" />
+            <span v-else class="text-base font-semibold text-[#171a20] dark:text-white">{{ p.name }}</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Featured Team -->
-    <section class="py-16 lg:py-32">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-12 lg:mb-20">
-          <h2 class="text-primary-400 font-bold tracking-[0.3em] uppercase text-xs mb-4">
-            {{ t('home.team.title') }}
-          </h2>
-          <h3 class="text-4xl sm:text-6xl font-display font-bold text-white">
-            {{ t('home.team.subtitle') }}
-          </h3>
+    <!-- 9. FEATURED TEAM -->
+    <section class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div class="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400 mb-1.5">
+              {{ t('home.team.title') }}
+            </p>
+            <h2 class="text-3xl sm:text-4xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+              {{ t('home.team.subtitle') }}
+            </h2>
+          </div>
         </div>
 
-        <div class="grid md:grid-cols-3 gap-8 lg:gap-10">
+        <div class="grid md:grid-cols-3 gap-6">
           <div
             v-for="member in team"
             :key="member.id"
-            class="glass-card p-10 rounded-[32px] group text-center"
+            class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.05] dark:border-white/10 group"
           >
-            <div class="relative w-48 h-48 mx-auto mb-8">
-              <div class="absolute inset-0 bg-primary-500 rounded-full blur-xl opacity-0 group-hover:opacity-20 transition-opacity"></div>
+            <div class="aspect-[4/3] overflow-hidden bg-zinc-200 dark:bg-zinc-900">
               <img
                 :src="member.image"
                 :alt="t(`home.team.members.${member.id}.name`)"
-                class="relative w-full h-full object-cover rounded-full border-2 border-white/10 grayscale group-hover:grayscale-0 transition-all duration-700"
+                class="w-full h-full object-cover object-top grayscale group-hover:grayscale-0 transition-all duration-500"
               />
             </div>
-            <h4 class="text-2xl font-bold mb-2 text-white">
-              {{ t(`home.team.members.${member.id}.name`) }}
-            </h4>
-            <p class="text-primary-400 font-bold tracking-widest uppercase text-[10px] mb-6">
-              {{ t(`home.team.members.${member.id}.role`) }}
-            </p>
-            <p class="text-slate-400 leading-relaxed text-sm">
-              {{ t(`home.team.members.${member.id}.bio`) }}
-            </p>
+            <div class="p-6">
+              <h3 class="text-lg font-semibold text-[#171a20] dark:text-white">
+                {{ t(`home.team.members.${member.id}.name`) }}
+              </h3>
+              <p class="text-xs font-medium text-[#3e6ae1] mt-1 mb-3">
+                {{ t(`home.team.members.${member.id}.role`) }}
+              </p>
+              <p class="text-sm text-[#5c5e62] dark:text-zinc-400 leading-relaxed">
+                {{ t(`home.team.members.${member.id}.bio`) }}
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============================================ -->
-    <!-- GALERIA DO CAMPO -->
-    <!-- ============================================ -->
-    <section v-if="galleryPhotos.length > 0" class="py-20 lg:py-32 relative overflow-hidden">
-      <!-- Background decorations -->
-      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-primary-500/3 to-transparent pointer-events-none"></div>
-      <div class="absolute top-20 right-0 w-80 h-80 bg-accent-500/8 rounded-full blur-[100px] pointer-events-none"></div>
-      <div class="absolute bottom-20 left-0 w-80 h-80 bg-primary-500/8 rounded-full blur-[100px] pointer-events-none"></div>
-
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Section Header -->
-        <div class="text-center mb-16">
-          <div class="inline-flex items-center gap-2 px-4 py-2 bg-accent-500/10 text-accent-500 dark:text-accent-400 text-sm font-bold rounded-full mb-6 border border-accent-500/20">
-            <i class="pi pi-camera text-xs"></i>
-            MUV no Terreno
+    <!-- 10. GALERIA DO CAMPO -->
+    <section v-if="galleryPhotos.length > 0" class="py-16 lg:py-24 bg-[#f4f4f4] dark:bg-[#141416] border-t border-black/[0.06] dark:border-white/10">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400 mb-1.5">MUV no Terreno</p>
+            <h2 class="text-3xl sm:text-4xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+              Galeria do Campo
+            </h2>
           </div>
-          <h2 class="text-4xl md:text-5xl font-display font-bold text-gray-900 dark:text-white mb-6">
-            Galeria do <span class="gradient-text">Campo</span>
-          </h2>
-          <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
-            Imagens reais dos nossos projetos, instalações e equipas no terreno. 
-            Ver para crer — isto é a MUV em ação.
-          </p>
+          <RouterLink to="/portifolio" class="btn btn-secondary bg-white dark:bg-zinc-800 text-xs">
+            Ver Portfólio Completo <i class="pi pi-arrow-right text-[11px]"></i>
+          </RouterLink>
         </div>
 
-        <!-- Gallery Grid -->
         <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
           <div
-            v-for="(photo, index) in galleryPhotos"
+            v-for="photo in galleryPhotos"
             :key="photo._id"
             @click="openGalleryPhoto(photo)"
-            class="break-inside-avoid group relative overflow-hidden rounded-2xl cursor-pointer bg-gray-100 dark:bg-surface-dark border border-gray-200 dark:border-white/5 hover:border-primary-500/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary-500/10"
+            class="break-inside-avoid group relative overflow-hidden rounded-xl cursor-pointer bg-white dark:bg-zinc-900 border border-black/[0.05] dark:border-white/10"
           >
-            <!-- Image -->
             <img
               :src="photo.image"
               :alt="photo.title || 'Foto do campo'"
-              class="w-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+              class="w-full object-cover transform group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
             />
-
-            <!-- Hover overlay -->
-            <div class="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-400 flex flex-col justify-end p-4">
-              <!-- Category badge -->
-              <span v-if="photo.category" class="self-start mb-2 text-[10px] font-bold uppercase tracking-widest px-2 py-1 bg-primary-500/80 text-white rounded-full backdrop-blur-sm">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
+              <span v-if="photo.category" class="self-start mb-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 bg-[#3e6ae1] text-white rounded-[4px]">
                 {{ galleryCategories[photo.category] || photo.category }}
               </span>
-              <p v-if="photo.title" class="text-white font-bold text-sm leading-tight mb-1">{{ photo.title }}</p>
-              <p v-if="photo.location" class="text-white/70 text-xs flex items-center gap-1">
-                <i class="pi pi-map-marker text-[9px]"></i>
-                {{ photo.location }}
+              <p v-if="photo.title" class="text-white font-semibold text-sm leading-tight">{{ photo.title }}</p>
+              <p v-if="photo.location" class="text-white/75 text-xs flex items-center gap-1 mt-0.5">
+                <i class="pi pi-map-marker text-[9px]"></i> {{ photo.location }}
               </p>
-              <!-- Zoom icon -->
-              <div class="absolute top-3 right-3 w-9 h-9 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-white/20">
-                <i class="pi pi-search-plus text-white text-sm"></i>
-              </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- View more link (optional future) -->
-        <div class="text-center mt-12">
-          <router-link to="/portifolio" class="inline-flex items-center gap-2 text-primary-500 dark:text-primary-400 font-bold hover:gap-3 transition-all">
-            Ver Portfólio Completo <i class="pi pi-arrow-right text-sm"></i>
-          </router-link>
+    <!-- 11. MINIMALIST DARK CTA SECTION -->
+    <section class="py-20 bg-[#171a20] text-white text-center">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <h2 class="text-3xl sm:text-5xl font-display font-semibold text-white tracking-tight mb-4">
+          {{ t('home.cta.title') }}
+        </h2>
+        <p class="text-sm sm:text-base text-white/75 mb-8 max-w-xl mx-auto leading-relaxed">
+          {{ t('home.cta.subtitle') }}
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-3.5">
+          <RouterLink
+            to="/register"
+            class="px-8 py-2.5 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-sm font-medium transition-colors"
+          >
+            {{ t('home.cta.button') }}
+          </RouterLink>
+          <button
+            @click="openServiceModal({ title: { pt: 'Consultoria Geral', en: 'General Consultancy' } })"
+            class="px-8 py-2.5 rounded-[4px] bg-white hover:bg-[#f4f4f4] text-[#171a20] text-sm font-medium transition-colors"
+          >
+            Solicitar Consultoria
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- CTA Section -->
-    <section class="py-20 lg:py-40 relative overflow-hidden">
-      <div class="absolute inset-0 bg-primary-600"></div>
-      <div class="absolute inset-0 bg-mesh opacity-40"></div>
-      
-      <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-5xl sm:text-7xl font-display font-bold text-white mb-8 tracking-tighter">
-          {{ t('home.cta.title') }}
-        </h2>
-        <p class="text-xl sm:text-2xl text-white/80 mb-16 leading-relaxed">
-          {{ t('home.cta.subtitle') }}
-        </p>
-        <RouterLink to="/register" class="btn bg-white text-slate-900 border-none px-12 py-6 text-xl shadow-[0_20px_50px_rgba(0,0,0,0.3)] hover:bg-slate-100">
-          {{ t('home.cta.button') }}
-          <i class="pi pi-arrow-right ml-2 group-hover:translate-x-2 transition-transform"></i>
-        </RouterLink>
-      </div>
-    </section>
-    <ServiceRequestModal 
-      v-model:visible="showServiceModal" 
+    <!-- FLOATING STICKY BOTTOM ACTION BAR (Tesla "Marcar um teste drive" inspired) -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden sm:block">
+      <button
+        @click="openServiceModal({ title: { pt: 'Consultoria & Orçamento MUV', en: 'MUV Consultancy & Quote' } })"
+        class="bg-white/95 dark:bg-[#141416]/95 backdrop-blur-md border border-black/15 dark:border-white/15 shadow-lg rounded-[4px] px-6 py-2.5 flex items-center gap-2.5 text-sm font-medium text-[#171a20] dark:text-white hover:bg-[#f4f4f4] dark:hover:bg-white/10 transition-all"
+      >
+        <i class="pi pi-bolt text-[#3e6ae1] text-sm"></i>
+        <span>Solicitar Consultoria</span>
+      </button>
+    </div>
+
+    <!-- MODALS -->
+    <ServiceRequestModal
+      v-model:visible="showServiceModal"
       :service="selectedService"
     />
 
     <!-- Workshop Image Preview Modal -->
-    <Dialog 
-      v-model:visible="showWorkshopImageModal" 
-      modal 
+    <Dialog
+      v-model:visible="showWorkshopImageModal"
+      modal
       :header="selectedWorkshopImage?.title?.[locale]"
       class="p-fluid w-full max-w-4xl bg-surface-dark border-none"
-      :style="{ borderRadius: '24px', overflow: 'hidden' }"
+      :style="{ borderRadius: '12px', overflow: 'hidden' }"
       contentClass="p-0 border-none bg-transparent flex flex-col"
-      headerClass="bg-surface-dark text-white border-b border-white/10 p-6"
+      headerClass="bg-[#141416] text-white border-b border-white/10 p-5"
     >
       <div v-if="selectedWorkshopImage" class="flex flex-col h-full">
-        <div class="w-full bg-slate-950 flex items-center justify-center p-4 h-[70vh]">
-           <img :src="selectedWorkshopImage.image" class="w-full h-full object-contain drop-shadow-2xl" />
+        <div class="w-full bg-black flex items-center justify-center p-4 h-[65vh]">
+          <img :src="selectedWorkshopImage.image" class="w-full h-full object-contain" />
         </div>
-        <div class="p-6 bg-surface-dark border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-           <div>
-             <p class="text-white font-bold text-lg mb-1">{{ selectedWorkshopImage.title?.[locale] }}</p>
-             <p class="text-slate-400 text-sm">📍 {{ selectedWorkshopImage.location?.[locale] }} &nbsp;|&nbsp; 🗓️ {{ new Date(selectedWorkshopImage.date).toLocaleDateString() }}</p>
-           </div>
-           <a :href="selectedWorkshopImage.link" target="_blank" class="btn btn-primary !py-4 !px-8 text-lg font-bold shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)] transition-shadow whitespace-nowrap">
-             Inscrever-se Agora <i class="pi pi-arrow-up-right ml-2"></i>
-           </a>
+        <div class="p-6 bg-[#141416] border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <p class="text-white font-semibold text-base mb-1">{{ selectedWorkshopImage.title?.[locale] }}</p>
+            <p class="text-zinc-400 text-xs">{{ selectedWorkshopImage.location?.[locale] }} &nbsp;|&nbsp; {{ new Date(selectedWorkshopImage.date).toLocaleDateString() }}</p>
+          </div>
+          <a :href="selectedWorkshopImage.link" target="_blank" class="btn btn-primary whitespace-nowrap">
+            Inscrever-se Agora <i class="pi pi-arrow-up-right text-xs"></i>
+          </a>
         </div>
       </div>
     </Dialog>
@@ -649,15 +1014,13 @@ const galleryCategories = {
       :showHeader="false"
     >
       <div v-if="selectedGalleryPhoto" class="relative">
-        <!-- Close button -->
         <button
           @click="showGalleryModal = false"
-          class="absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-black/50 backdrop-blur-sm text-white flex items-center justify-center hover:bg-black transition-colors"
+          class="absolute top-4 right-4 z-50 w-9 h-9 rounded-[4px] bg-black/60 text-white flex items-center justify-center hover:bg-black transition-colors"
         >
-          <i class="pi pi-times"></i>
+          <i class="pi pi-times text-xs"></i>
         </button>
 
-        <!-- Full image -->
         <div class="bg-black flex items-center justify-center" style="min-height: 50vh; max-height: 80vh;">
           <img
             :src="selectedGalleryPhoto.image"
@@ -666,22 +1029,17 @@ const galleryCategories = {
           />
         </div>
 
-        <!-- Info bar -->
-        <div v-if="selectedGalleryPhoto.title || selectedGalleryPhoto.description || selectedGalleryPhoto.location" class="p-6 bg-surface-dark border-t border-white/10">
-          <div class="flex items-start justify-between gap-4">
-            <div class="flex-1">
-              <div class="flex items-center gap-2 mb-2">
-                <span v-if="selectedGalleryPhoto.category" class="text-[10px] font-bold uppercase tracking-widest px-2 py-1 bg-primary-500/20 text-primary-400 rounded-full border border-primary-500/20">
-                  {{ galleryCategories[selectedGalleryPhoto.category] || selectedGalleryPhoto.category }}
-                </span>
-                <span v-if="selectedGalleryPhoto.location" class="text-xs text-slate-400 flex items-center gap-1">
-                  <i class="pi pi-map-marker text-[9px]"></i> {{ selectedGalleryPhoto.location }}
-                </span>
-              </div>
-              <h3 v-if="selectedGalleryPhoto.title" class="text-white font-bold text-lg mb-1">{{ selectedGalleryPhoto.title }}</h3>
-              <p v-if="selectedGalleryPhoto.description" class="text-slate-400 text-sm leading-relaxed">{{ selectedGalleryPhoto.description }}</p>
-            </div>
+        <div v-if="selectedGalleryPhoto.title || selectedGalleryPhoto.description || selectedGalleryPhoto.location" class="p-5 bg-[#141416] border-t border-white/10">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span v-if="selectedGalleryPhoto.category" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 bg-[#3e6ae1] text-white rounded-[4px]">
+              {{ galleryCategories[selectedGalleryPhoto.category] || selectedGalleryPhoto.category }}
+            </span>
+            <span v-if="selectedGalleryPhoto.location" class="text-xs text-zinc-400 flex items-center gap-1">
+              <i class="pi pi-map-marker text-[9px]"></i> {{ selectedGalleryPhoto.location }}
+            </span>
           </div>
+          <h3 v-if="selectedGalleryPhoto.title" class="text-white font-semibold text-base mb-1">{{ selectedGalleryPhoto.title }}</h3>
+          <p v-if="selectedGalleryPhoto.description" class="text-zinc-400 text-sm leading-relaxed">{{ selectedGalleryPhoto.description }}</p>
         </div>
       </div>
     </Dialog>
@@ -691,7 +1049,7 @@ const galleryCategories = {
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.7s ease;
 }
 
 .fade-enter-from,
@@ -699,17 +1057,12 @@ const galleryCategories = {
   opacity: 0;
 }
 
-.text-glow {
-  text-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-@keyframes mouse-scroll {
-  0% { transform: translateY(0); opacity: 1; }
-  100% { transform: translateY(10px); opacity: 0; }
-}
-
-.animate-mouse-scroll {
-  animation: mouse-scroll 1.5s infinite;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @keyframes scroll {
@@ -721,4 +1074,3 @@ const galleryCategories = {
   animation: scroll 35s linear infinite;
 }
 </style>
-

@@ -8,7 +8,10 @@ const currentYear = new Date().getFullYear()
 
 const quickLinks = [
   { path: '/', label: 'nav.home' },
-  { path: '/courses', label: 'nav.courses' }
+  { path: '/courses', label: 'nav.courses' },
+  { path: '/services', label: 'Serviços', raw: true },
+  { path: '/portifolio', label: 'Portfólio', raw: true },
+  { path: '/vendas', label: 'Loja', raw: true }
 ]
 
 const socialLinks = [
@@ -20,21 +23,21 @@ const socialLinks = [
 </script>
 
 <template>
-  <footer class="bg-surface-dark border-t border-white/5">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div class="grid md:grid-cols-4 gap-8">
+  <footer class="bg-white dark:bg-[#0a0a0c] border-t border-black/[0.08] dark:border-white/10 text-[#171a20] dark:text-zinc-300">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-14">
+      <div class="grid md:grid-cols-4 gap-10">
         <!-- Brand -->
         <div class="md:col-span-2">
-          <div class="flex items-center gap-3 mb-4">
-            <img :src="logoImg" alt="MUV Academy" class="h-10 w-auto" />
-            <span class="text-xl font-display font-bold gradient-text">MUV Academy</span>
+          <div class="flex items-center gap-2.5 mb-4">
+            <img :src="logoImg" alt="MUV Academy" class="h-7 w-auto" />
+            <span class="text-sm font-display font-bold tracking-[0.28em] uppercase text-[#171a20] dark:text-white">MUV</span>
           </div>
-          <p class="text-gray-400 max-w-md leading-relaxed">
+          <p class="text-sm text-[#5c5e62] dark:text-zinc-400 max-w-md leading-relaxed">
             {{ t('footer.aboutText') }}
           </p>
-          
+
           <!-- Social Links -->
-          <div class="flex gap-3 mt-6">
+          <div class="flex gap-2.5 mt-6">
             <a
               v-for="social in socialLinks"
               :key="social.label"
@@ -42,29 +45,29 @@ const socialLinks = [
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="social.label"
-              class="w-10 h-10 rounded-lg bg-white/5 hover:bg-primary-500/20 flex items-center justify-center text-gray-400 hover:text-primary-400 transition-all"
+              class="w-9 h-9 rounded-[4px] bg-[#f4f4f4] dark:bg-white/5 hover:bg-[#171a20] hover:text-white dark:hover:bg-white dark:hover:text-[#171a20] flex items-center justify-center text-[#5c5e62] dark:text-zinc-400 transition-colors"
             >
-              <i :class="social.icon"></i>
+              <i :class="social.icon" class="text-sm"></i>
             </a>
           </div>
         </div>
 
         <!-- Quick Links -->
         <div>
-          <h4 class="text-white font-semibold mb-4">{{ t('footer.quickLinks') }}</h4>
-          <ul class="space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-widest text-[#171a20] dark:text-white mb-4">{{ t('footer.quickLinks') }}</h4>
+          <ul class="space-y-2.5 text-sm">
             <li v-for="link in quickLinks" :key="link.path">
-              <RouterLink :to="link.path" class="text-gray-400 hover:text-white transition-colors">
-                {{ t(link.label) }}
+              <RouterLink :to="link.path" class="text-[#5c5e62] dark:text-zinc-400 hover:text-[#171a20] dark:hover:text-white transition-colors">
+                {{ link.raw ? link.label : t(link.label) }}
               </RouterLink>
             </li>
             <li>
-              <RouterLink to="/login" class="text-gray-400 hover:text-white transition-colors">
+              <RouterLink to="/login" class="text-[#5c5e62] dark:text-zinc-400 hover:text-[#171a20] dark:hover:text-white transition-colors">
                 {{ t('nav.login') }}
               </RouterLink>
             </li>
             <li>
-              <RouterLink to="/register" class="text-gray-400 hover:text-white transition-colors">
+              <RouterLink to="/register" class="text-[#5c5e62] dark:text-zinc-400 hover:text-[#171a20] dark:hover:text-white transition-colors">
                 {{ t('nav.register') }}
               </RouterLink>
             </li>
@@ -73,44 +76,43 @@ const socialLinks = [
 
         <!-- Contact -->
         <div>
-          <h4 class="text-white font-semibold mb-4">{{ t('footer.contact') }}</h4>
-          <ul class="space-y-4 text-[13px] text-gray-400">
-            <li class="flex items-start gap-2">
-              <i class="pi pi-map-marker text-primary-500 mt-1"></i>
+          <h4 class="text-xs font-semibold uppercase tracking-widest text-[#171a20] dark:text-white mb-4">{{ t('footer.contact') }}</h4>
+          <ul class="space-y-3.5 text-[13px] text-[#5c5e62] dark:text-zinc-400">
+            <li class="flex items-start gap-2.5">
+              <i class="pi pi-map-marker text-[#3e6ae1] mt-0.5 text-xs"></i>
               <div>
-                <p class="font-bold text-white mb-1 uppercase text-[10px] tracking-widest">Sede:</p>
+                <p class="font-semibold text-[#171a20] dark:text-white mb-0.5 uppercase text-[10px] tracking-wider">Sede</p>
                 Bairro de Infulene B, Rua da Agricultura nº 114, Casa nº 14, 1º Andar Único – Maputo
               </div>
             </li>
-            <li class="flex items-start gap-2">
-               <i class="pi pi-map-marker text-primary-500 mt-1"></i>
-               <div>
-                  <p class="font-bold text-white mb-1 uppercase text-[10px] tracking-widest">Sucursal:</p>
-                  Bairro de Nkobe – Matola, Moçambique
-               </div>
+            <li class="flex items-start gap-2.5">
+              <i class="pi pi-map-marker text-[#3e6ae1] mt-0.5 text-xs"></i>
+              <div>
+                <p class="font-semibold text-[#171a20] dark:text-white mb-0.5 uppercase text-[10px] tracking-wider">Sucursal</p>
+                Bairro de Nkobe – Matola, Moçambique
+              </div>
             </li>
-            <li class="flex items-center gap-2">
-              <i class="pi pi-envelope text-primary-500"></i>
-              globalmuv@muv.co.mz
+            <li class="flex items-center gap-2.5">
+              <i class="pi pi-envelope text-[#3e6ae1] text-xs"></i>
+              <span>globalmuv@muv.co.mz</span>
             </li>
-            <li class="flex items-center gap-2">
-              <i class="pi pi-phone text-primary-500"></i>
-              +258 83 480 2943
+            <li class="flex items-center gap-2.5">
+              <i class="pi pi-phone text-[#3e6ae1] text-xs"></i>
+              <span>+258 83 480 2943</span>
             </li>
           </ul>
         </div>
       </div>
 
-      <!-- Bottom -->
-      <div class="mt-12 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p class="text-gray-400 text-sm flex flex-col md:flex-row gap-2">
-            <span>&copy; {{ currentYear }} MUV Academy. Todos os direitos reservados.</span>
-            <span class="hidden md:inline">|</span>
-            <span>Developed by <a href="https://isvibe.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-primary hover:text-primary-hover transition-colors">Vibe</a></span>
-          </p>
-        <div class="flex gap-6 text-sm text-gray-500">
-          <a href="#" class="hover:text-white transition-colors">{{ t('footer.terms') }}</a>
-          <a href="#" class="hover:text-white transition-colors">{{ t('footer.privacy') }}</a>
+      <!-- Minimal Tesla-style Bottom Legal Bar -->
+      <div class="mt-12 pt-6 border-t border-black/[0.06] dark:border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-[#5c5e62] dark:text-zinc-500">
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          <span>MUV Academy &copy; {{ currentYear }}</span>
+          <span>Developed by <a href="https://isvibe.vercel.app/" target="_blank" rel="noopener noreferrer" class="text-[#171a20] dark:text-zinc-300 hover:underline font-medium">Vibe</a></span>
+        </div>
+        <div class="flex gap-6">
+          <a href="#" class="hover:text-[#171a20] dark:hover:text-white transition-colors">{{ t('footer.terms') }}</a>
+          <a href="#" class="hover:text-[#171a20] dark:hover:text-white transition-colors">{{ t('footer.privacy') }}</a>
         </div>
       </div>
     </div>
