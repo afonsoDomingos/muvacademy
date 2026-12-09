@@ -44,10 +44,24 @@ export const deleteBanner = async (req, res) => {
     }
 };
 
+const BROKEN_SERVICE_IMAGE_FALLBACKS = {
+    'photo-1541888085916-3e00b39679de': '/images/courses/autocad.jpg',
+    'photo-1509391366360-1e948fc8ecba': '/images/courses/pvsyst.jpg'
+};
+
 // Admin: CRUD Services
 export const getAllServices = async (req, res) => {
     try {
-        const services = await Service.find().sort({ order: 1 }).lean();
+        const rawServices = await Service.find().sort({ order: 1 }).lean();
+        const services = rawServices.map((s) => {
+            if (!s.image) return s;
+            for (const [brokenId, fallbackUrl] of Object.entries(BROKEN_SERVICE_IMAGE_FALLBACKS)) {
+                if (s.image.includes(brokenId)) {
+                    return { ...s, image: fallbackUrl };
+                }
+            }
+            return s;
+        });
         res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
         res.json({ success: true, data: { services } });
     } catch (error) {

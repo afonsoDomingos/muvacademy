@@ -14,7 +14,7 @@ const services = [
     icon: 'pi pi-building',
     category: 'engenharia',
     slug: 'consultoria-engenharia',
-    image: 'https://images.unsplash.com/photo-1541888085916-3e00b39679de?auto=format&fit=crop&q=80&w=1600',
+    image: '/images/courses/autocad.jpg',
     featured: true,
     order: 1
   },
@@ -27,7 +27,7 @@ const services = [
     icon: 'pi pi-sun',
     category: 'energia',
     slug: 'energias-renovaveis',
-    image: 'https://images.unsplash.com/photo-1509391366360-1e948fc8ecba?auto=format&fit=crop&q=80&w=1600',
+    image: '/images/courses/pvsyst.jpg',
     featured: true,
     order: 2
   },
@@ -40,7 +40,7 @@ const services = [
     icon: 'pi pi-desktop',
     category: 'tecnologia',
     slug: 'desenvolvimento-sistemas',
-    image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1600',
+    image: '/images/courses/sap.jpg',
     featured: true,
     order: 3
   }

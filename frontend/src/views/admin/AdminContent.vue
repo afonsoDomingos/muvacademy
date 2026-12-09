@@ -84,7 +84,8 @@ const serviceForm = ref({
   description: { pt: '', en: '' },
   icon: 'pi pi-briefcase',
   category: 'consultoria',
-  slug: ''
+  slug: '',
+  image: ''
 })
 
 const workshopForm = ref({
@@ -583,7 +584,8 @@ function openNewService() {
     description: { pt: '', en: '' },
     icon: 'pi pi-briefcase',
     category: 'consultoria',
-    slug: ''
+    slug: '',
+    image: ''
   }
   showServiceDialog.value = true
 }
@@ -801,8 +803,12 @@ async function handleFileUpload(event, type) {
       }
     })
     
-    if (type === 'banner') {
-      bannerForm.value.image = res.data.data.url
+    if (type === 'banner' || type === 'service') {
+      if (type === 'service') {
+        serviceForm.value.image = res.data.data.url
+      } else {
+        bannerForm.value.image = res.data.data.url
+      }
     } else if (type === 'about') {
       aboutUsSetting.value.image = res.data.data.url
     } else if (type === 'project') {
@@ -1662,6 +1668,18 @@ onMounted(loadData)
           <div class="field">
             <label class="block text-sm font-bold mb-2">Categoria</label>
             <Dropdown v-model="serviceForm.category" :options="['consultoria', 'energia', 'engenharia', 'tecnologia', 'outros']" class="input" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="block text-sm font-bold mb-2">Imagem do Serviço (Upload ou URL)</label>
+          <div class="flex gap-2 items-center">
+            <InputText v-model="serviceForm.image" class="input flex-1" placeholder="/images/courses/pvsyst.jpg ou https://..." />
+            <label class="btn btn-secondary !py-2 !px-4 cursor-pointer flex items-center gap-2">
+              <i v-if="uploading" class="pi pi-spin pi-spinner"></i>
+              <i v-else class="pi pi-upload"></i>
+              <span>Carregar</span>
+              <input type="file" @change="handleFileUpload($event, 'service')" class="hidden" accept="image/*" />
+            </label>
           </div>
         </div>
       </div>

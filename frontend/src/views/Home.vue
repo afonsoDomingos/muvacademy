@@ -52,12 +52,32 @@ function getInitialBanners() {
   return DEFAULT_BANNERS
 }
 
-function optimizeBannerImage(url) {
-  if (!url || typeof url !== 'string') return '/images/hero-premium.png'
-  if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('f_auto')) {
-    return url.replace('/upload/', '/upload/f_auto,q_auto:good,w_1600/')
+const BROKEN_IMAGE_MAP = {
+  'photo-1541888085916-3e00b39679de': '/images/courses/autocad.jpg',
+  'photo-1509391366360-1e948fc8ecba': '/images/courses/pvsyst.jpg'
+}
+
+function resolveImageUrl(url, fallback = '/images/hero-premium.png') {
+  if (!url || typeof url !== 'string') return fallback
+  for (const [brokenId, replacement] of Object.entries(BROKEN_IMAGE_MAP)) {
+    if (url.includes(brokenId)) return replacement
   }
   return url
+}
+
+function onImageError(event, fallback = '/images/courses/pvsyst.jpg') {
+  const img = event?.target
+  if (!img || img.dataset.fallbackApplied === '1') return
+  img.dataset.fallbackApplied = '1'
+  img.src = fallback
+}
+
+function optimizeBannerImage(url) {
+  const resolved = resolveImageUrl(url, '/images/hero-premium.png')
+  if (resolved.includes('res.cloudinary.com') && resolved.includes('/upload/') && !resolved.includes('f_auto')) {
+    return resolved.replace('/upload/', '/upload/f_auto,q_auto:good,w_1600/')
+  }
+  return resolved
 }
 
 const featuredCourses = ref([])
@@ -153,12 +173,16 @@ const showcaseCourses = computed(() => {
 })
 
 const showcaseServices = computed(() => {
-  return (services.value || []).map((s, idx) => ({
-    ...s,
-    displayTitle: s.title?.[locale.value] || s.title?.pt || s.title || 'Consultoria MUV',
-    displayDescription: s.description?.[locale.value] || s.description?.pt || s.description || '',
-    displayImage: s.image || fallbackServiceImages[idx % fallbackServiceImages.length]
-  }))
+  return (services.value || []).map((s, idx) => {
+    const fallback = fallbackServiceImages[idx % fallbackServiceImages.length]
+    return {
+      ...s,
+      displayTitle: s.title?.[locale.value] || s.title?.pt || s.title || 'Consultoria MUV',
+      displayDescription: s.description?.[locale.value] || s.description?.pt || s.description || '',
+      displayImage: resolveImageUrl(s.image, fallback),
+      fallbackImage: fallback
+    }
+  })
 })
 
 const handleAutoScroll = () => {
@@ -449,6 +473,7 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
             :fetchpriority="index === 0 ? 'high' : 'auto'"
             :loading="index === 0 ? 'eager' : 'lazy'"
             decoding="async"
+            @error="onImageError($event, '/images/hero-premium.png')"
             class="w-full h-full object-cover object-center"
           />
           <!-- Architectural Contrast Scrim -->
@@ -733,13 +758,14 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
             class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
           >
             <div
-              v-for="service in showcaseServices"
+              v-for="(service, sIdx) in showcaseServices"
               :key="service._id || service.id"
               class="relative w-[88%] lg:w-[68%] shrink-0 snap-start rounded-xl overflow-hidden h-[400px] sm:h-[500px] bg-[#171a20] group/srv"
             >
               <img
                 :src="service.displayImage"
                 :alt="service.displayTitle"
+                @error="onImageError($event, service.fallbackImage)"
                 class="w-full h-full object-cover group-hover/srv:scale-[1.03] transition-transform duration-700"
                 loading="lazy"
               />
@@ -850,8 +876,9 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
           >
             <div @click="openSystemModal(sys)" class="relative h-48 overflow-hidden bg-[#171a20] cursor-pointer">
               <img
-                :src="sys.image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80'"
+                :src="sys.image || fallbackServiceImages[idx % fallbackServiceImages.length]"
                 :alt="sys.title"
+                @error="onImageError($event, fallbackServiceImages[idx % fallbackServiceImages.length])"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />

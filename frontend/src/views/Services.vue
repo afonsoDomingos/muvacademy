@@ -11,6 +11,28 @@ const loading = ref(true)
 const showServiceModal = ref(false)
 const selectedService = ref(null)
 
+const fallbackImages = [
+  '/images/courses/autocad.jpg',
+  '/images/courses/pvsyst.jpg',
+  '/images/courses/sap.jpg',
+  '/images/courses/gis.jpg'
+]
+
+function resolveServiceImage(url, idx) {
+  const fallback = fallbackImages[idx % fallbackImages.length]
+  if (!url || typeof url !== 'string') return fallback
+  if (url.includes('photo-1541888085916-3e00b39679de')) return '/images/courses/autocad.jpg'
+  if (url.includes('photo-1509391366360-1e948fc8ecba')) return '/images/courses/pvsyst.jpg'
+  return url
+}
+
+function onImageError(event, idx) {
+  const img = event?.target
+  if (!img || img.dataset.fallbackApplied === '1') return
+  img.dataset.fallbackApplied = '1'
+  img.src = fallbackImages[idx % fallbackImages.length]
+}
+
 const openServiceModal = (service) => {
   selectedService.value = service
   showServiceModal.value = true
@@ -56,21 +78,19 @@ onMounted(async () => {
 
           <div v-else class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div
-              v-for="service in services"
+              v-for="(service, idx) in services"
               :key="service._id || service.id"
               class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.05] dark:border-white/10 flex flex-col group"
             >
               <!-- Image -->
               <div class="h-52 w-full relative overflow-hidden bg-zinc-900">
                 <img
-                  v-if="service.image"
-                  :src="service.image"
+                  :src="resolveServiceImage(service.image, idx)"
+                  :alt="service.title?.[locale] || service.title?.pt || service.title"
+                  @error="onImageError($event, idx)"
                   class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                   loading="lazy"
                 />
-                <div v-else class="w-full h-full flex items-center justify-center bg-zinc-200 dark:bg-zinc-900">
-                  <i :class="service.icon || 'pi pi-cog'" class="text-5xl text-zinc-400 dark:text-white/20"></i>
-                </div>
                 <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                 <div class="absolute bottom-4 left-5 w-10 h-10 rounded-[4px] bg-[#3e6ae1] flex items-center justify-center text-white shadow-md">
                   <i :class="service.icon || 'pi pi-briefcase'" class="text-base"></i>

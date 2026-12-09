@@ -117,6 +117,20 @@ const openProjectDetails = (project) => {
   activeThumbIndex.value = 0
   showProjectDetail.value = true
 }
+
+const fallbackImages = [
+  '/images/courses/sap.jpg',
+  '/images/courses/autocad.jpg',
+  '/images/courses/pvsyst.jpg',
+  '/images/courses/gis.jpg'
+]
+
+const onImageError = (event, idx = 0) => {
+  const img = event?.target
+  if (!img || img.dataset.fallbackApplied === '1') return
+  img.dataset.fallbackApplied = '1'
+  img.src = fallbackImages[idx % fallbackImages.length]
+}
 </script>
 
 <template>
@@ -220,7 +234,7 @@ const openProjectDetails = (project) => {
 
       <div v-else-if="filteredProjects.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div
-          v-for="project in filteredProjects"
+          v-for="(project, pIdx) in filteredProjects"
           :key="project._id"
           @click="openProjectDetails(project)"
           class="group bg-[#f4f4f4] dark:bg-[#141416] border border-black/[0.06] dark:border-white/10 rounded-xl overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col cursor-pointer"
@@ -228,8 +242,9 @@ const openProjectDetails = (project) => {
           <!-- Image -->
           <div class="relative h-52 overflow-hidden bg-[#171a20]">
             <img
-              :src="project.images?.[0] || project.image || 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&q=80&w=1200'"
+              :src="project.images?.[0] || project.image || fallbackImages[pIdx % fallbackImages.length]"
               :alt="project.title"
+              @error="onImageError($event, pIdx)"
               class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               loading="lazy"
             />
