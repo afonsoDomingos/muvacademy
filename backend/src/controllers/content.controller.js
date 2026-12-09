@@ -7,7 +7,8 @@ import Product from '../models/Product.js';
 // Get all active banners for home
 export const getHomeBanners = async (req, res) => {
     try {
-        const banners = await Banner.find({ active: true, type: 'home' }).sort({ order: 1 });
+        const banners = await Banner.find({ active: true, type: 'home' }).sort({ order: 1 }).lean();
+        res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
         res.json({ success: true, data: { banners } });
     } catch (error) {
         res.status(500).json({ success: false, message: 'Erro ao buscar banners' });
@@ -46,7 +47,8 @@ export const deleteBanner = async (req, res) => {
 // Admin: CRUD Services
 export const getAllServices = async (req, res) => {
     try {
-        const services = await Service.find().sort({ order: 1 });
+        const services = await Service.find().sort({ order: 1 }).lean();
+        res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
         res.json({ success: true, data: { services } });
     } catch (error) {
         res.status(500).json({ success: false, message: 'Erro ao buscar serviços' });
@@ -84,8 +86,9 @@ export const deleteService = async (req, res) => {
 // Global Settings (Public & Admin)
 export const getSetting = async (req, res) => {
     try {
-        const setting = await Setting.findOne({ key: req.params.key });
+        const setting = await Setting.findOne({ key: req.params.key }).lean();
         if (!setting) return res.json({ success: true, data: { setting: null } });
+        res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
         res.json({ success: true, data: { setting } });
     } catch (error) {
         res.status(500).json({ success: false, message: 'Erro ao buscar configuração' });

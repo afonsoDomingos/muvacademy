@@ -597,6 +597,7 @@ async function saveBanner() {
       await contentStore.createBanner(bannerForm.value)
       toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Banner criado', life: 3000 })
     }
+    try { localStorage.removeItem('muv-home-banners-v1') } catch (e) {}
     showBannerDialog.value = false
     loadData()
   } catch (err) {
@@ -688,6 +689,7 @@ function confirmDeleteBanner(banner) {
     icon: 'pi pi-exclamation-triangle',
     accept: async () => {
       await contentStore.deleteBanner(banner._id)
+      try { localStorage.removeItem('muv-home-banners-v1') } catch (e) {}
       loadData()
       toast.add({ severity: 'success', summary: 'Eliminado', detail: 'Banner removido', life: 3000 })
     }

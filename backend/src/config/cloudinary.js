@@ -28,7 +28,7 @@ const bannerStorage = new CloudinaryStorage({
     params: {
         folder: 'muv-academy/banners',
         allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-        transformation: [{ width: 1200, height: 600, crop: 'fill' }]
+        transformation: [{ width: 1600, height: 800, crop: 'limit', quality: 'auto', fetch_format: 'auto' }]
     }
 });
 

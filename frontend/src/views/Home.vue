@@ -18,8 +18,50 @@ const courseStore = useCourseStore()
 const contentStore = useContentStore()
 const route = useRoute()
 
+const BANNERS_CACHE_KEY = 'muv-home-banners-v1'
+
+const DEFAULT_BANNERS = [
+  {
+    _id: 'default-1',
+    title: { pt: 'MUV Academy', en: 'MUV Academy' },
+    subtitle: { pt: 'Capacitação técnica de elite em engenharia, energia e tecnologia.', en: 'Elite technical training in engineering, energy, and technology.' },
+    ctaText: { pt: 'Explorar Cursos', en: 'Explore Courses' },
+    ctaLink: '/courses',
+    image: '/images/hero-premium.png'
+  },
+  {
+    _id: 'default-2',
+    title: { pt: 'Energia & Engenharia', en: 'Energy & Engineering' },
+    subtitle: { pt: 'Soluções completas em energia solar, infraestruturas e consultoria.', en: 'Complete solutions in solar energy, infrastructure, and consultancy.' },
+    ctaText: { pt: 'Solicitar Orçamento', en: 'Request Quote' },
+    ctaLink: '#solutions',
+    image: '/images/courses/pvsyst.jpg'
+  }
+]
+
+function getInitialBanners() {
+  try {
+    const cached = localStorage.getItem(BANNERS_CACHE_KEY)
+    if (cached) {
+      const parsed = JSON.parse(cached)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    }
+  } catch (e) {
+    // ignore storage errors
+  }
+  return DEFAULT_BANNERS
+}
+
+function optimizeBannerImage(url) {
+  if (!url || typeof url !== 'string') return '/images/hero-premium.png'
+  if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('f_auto')) {
+    return url.replace('/upload/', '/upload/f_auto,q_auto:good,w_1600/')
+  }
+  return url
+}
+
 const featuredCourses = ref([])
-const banners = ref([])
+const banners = ref(getInitialBanners())
 const services = ref([])
 const workshops = ref([])
 const partners = ref([])
@@ -251,11 +293,34 @@ const openSystemModal = (sys) => {
 }
 
 onMounted(async () => {
+  startSlider()
+
+  // Fetch Hero banners independently so slow endpoints never block the Hero
+  contentStore.fetchHomeBanners()
+    .then((bannersData) => {
+      if (bannersData && bannersData.length > 0) {
+        banners.value = bannersData
+        if (currentSlide.value >= bannersData.length) currentSlide.value = 0
+        try {
+          localStorage.setItem(BANNERS_CACHE_KEY, JSON.stringify(bannersData))
+        } catch (e) {
+          // ignore quota errors
+        }
+      } else {
+        banners.value = DEFAULT_BANNERS
+        try {
+          localStorage.removeItem(BANNERS_CACHE_KEY)
+        } catch (e) {}
+      }
+    })
+    .catch((e) => {
+      console.error('Banners Error:', e)
+    })
+
   try {
     loading.value = true
-    const [coursesData, bannersData, servicesData, workshopsRes, aboutRes, partnersRes, galleryRes, shortsRes, systemsRes] = await Promise.all([
+    const [coursesData, servicesData, workshopsRes, aboutRes, partnersRes, galleryRes, shortsRes, systemsRes] = await Promise.all([
       courseStore.fetchFeaturedCourses().catch(e => { console.error('FeaturedCourses Error:', e); return [] }),
-      contentStore.fetchHomeBanners().catch(e => { console.error('Banners Error:', e); return [] }),
       contentStore.fetchServices().catch(e => { console.error('Services Error:', e); return [] }),
       api.get('/workshops').catch(e => { console.error('Workshops Error:', e); return { data: { data: { workshops: [] } } } }),
       api.get('/content/settings/about_us').catch(e => { console.error('About Error:', e); return { data: { data: { setting: null } } } }),
@@ -296,29 +361,6 @@ onMounted(async () => {
 
     setTimeout(handleAutoScroll, 300)
 
-    if (!bannersData || bannersData.length === 0) {
-      banners.value = [
-        {
-          _id: 'default-1',
-          title: { pt: 'MUV Academy', en: 'MUV Academy' },
-          subtitle: { pt: 'Capacitação técnica de elite em engenharia, energia e tecnologia.', en: 'Elite technical training in engineering, energy, and technology.' },
-          ctaText: { pt: 'Explorar Cursos', en: 'Explore Courses' },
-          ctaLink: '/courses',
-          image: '/images/hero-premium.png'
-        },
-        {
-          _id: 'default-2',
-          title: { pt: 'Energia & Engenharia', en: 'Energy & Engineering' },
-          subtitle: { pt: 'Soluções completas em energia solar, infraestruturas e consultoria.', en: 'Complete solutions in solar energy, infrastructure, and consultancy.' },
-          ctaText: { pt: 'Solicitar Orçamento', en: 'Request Quote' },
-          ctaLink: '#solutions',
-          image: '/images/courses/pvsyst.jpg'
-        }
-      ]
-    } else {
-      banners.value = bannersData
-    }
-
     if (!servicesData || servicesData.length === 0) {
       services.value = [
         { id: 1, title: { pt: 'Energia Solar', en: 'Solar Energy' }, description: { pt: 'Dimensionamento, armazenamento e instalação de sistemas fotovoltaicos para residências e indústrias.', en: 'Sizing, storage, and installation of photovoltaic systems.' }, icon: 'pi pi-sun', image: '/images/courses/pvsyst.jpg' },
@@ -328,8 +370,6 @@ onMounted(async () => {
     } else {
       services.value = servicesData
     }
-
-    startSlider()
   } catch (e) {
     console.error('Error loading home data:', e)
   } finally {
@@ -404,8 +444,11 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
         >
           <!-- Backdrop Image -->
           <img
-            :src="banner.image"
+            :src="optimizeBannerImage(banner.image)"
             :alt="banner.title?.[locale] || banner.title?.pt"
+            :fetchpriority="index === 0 ? 'high' : 'auto'"
+            :loading="index === 0 ? 'eager' : 'lazy'"
+            decoding="async"
             class="w-full h-full object-cover object-center"
           />
           <!-- Architectural Contrast Scrim -->
