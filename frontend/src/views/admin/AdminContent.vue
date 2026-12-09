@@ -10,6 +10,7 @@ import Dropdown from 'primevue/dropdown'
 import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
 import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeThumbnailUrl } from '@/utils/youtube'
+import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
 
 const contentStore = useContentStore()
 const toast = useToast()
@@ -59,6 +60,7 @@ const aboutUsSetting = ref({
 
 const partnersSetting = ref([])
 const youtubeShortsSetting = ref([])
+const muvSystemsSetting = ref([])
 const impactStatsSetting = ref([
     { label: 'Empresas Transformadas', value: '50', icon: 'pi pi-building' },
     { label: 'Projetos GIS Concluídos', value: '100', icon: 'pi pi-map' },
@@ -132,7 +134,7 @@ async function loadData() {
     console.error('Gallery load error:', e)
   }
    try {
-     const [wsRes, setRes, aboutRes, partnersRes, impactStatsRes, prodCatsRes, projCatsRes, shortsRes] = await Promise.all([
+     const [wsRes, setRes, aboutRes, partnersRes, impactStatsRes, prodCatsRes, projCatsRes, shortsRes, systemsRes] = await Promise.all([
         api.get('/workshops'),
         api.get('/content/settings/top_announcement'),
         api.get('/content/settings/about_us').catch(() => ({ data: { data: { setting: null } } })),
@@ -140,7 +142,8 @@ async function loadData() {
         api.get('/content/settings/impact_stats').catch(() => ({ data: { data: { setting: null } } })),
         api.get('/content/settings/product_categories').catch(() => ({ data: { data: { setting: null } } })),
         api.get('/content/settings/project_categories').catch(() => ({ data: { data: { setting: null } } })),
-        api.get('/content/settings/youtube_shorts').catch(() => ({ data: { data: { setting: null } } }))
+        api.get('/content/settings/youtube_shorts').catch(() => ({ data: { data: { setting: null } } })),
+        api.get('/content/settings/muv_systems').catch(() => ({ data: { data: { setting: null } } }))
      ])
      workshops.value = wsRes.data.data.workshops
      
@@ -208,6 +211,21 @@ async function loadData() {
      } else {
          youtubeShortsSetting.value = DEFAULT_YOUTUBE_SHORTS.map(item => ({ ...item }))
      }
+
+     const rawSystems = (systemsRes.data.data.setting && Array.isArray(systemsRes.data.data.setting.value))
+       ? systemsRes.data.data.setting.value
+       : DEFAULT_MUV_SYSTEMS
+
+     muvSystemsSetting.value = rawSystems.map(item => ({
+       title: item.title || '',
+       subtitle: item.subtitle || '',
+       category: item.category || 'Plataforma Digital',
+       description: item.description || '',
+       link: item.link || '',
+       image: item.image || '',
+       tagsText: Array.isArray(item.tags) ? item.tags.join(', ') : (item.tags || ''),
+       active: item.active !== false
+     }))
   } catch (e) {
      console.error('Error loading extra data:', e)
   }
@@ -471,6 +489,63 @@ function removeYoutubeShort(idx) {
   })
 }
 
+async function saveMuvSystems() {
+  const missingTitle = muvSystemsSetting.value.some(s => !s.title || !s.title.trim())
+  if (missingTitle) {
+    toast.add({ severity: 'warn', summary: 'Atenção', detail: 'Todos os sistemas precisam de um título.', life: 3500 })
+    return
+  }
+  try {
+    const payload = muvSystemsSetting.value.map(item => ({
+      title: item.title.trim(),
+      subtitle: (item.subtitle || '').trim(),
+      category: (item.category || 'Plataforma Digital').trim(),
+      description: (item.description || '').trim(),
+      link: (item.link || '#').trim(),
+      image: (item.image || '').trim(),
+      tags: (item.tagsText || '').split(',').map(t => t.trim()).filter(Boolean),
+      active: item.active !== false
+    }))
+    await api.put('/content/settings/muv_systems', { value: payload })
+    toast.add({ severity: 'success', summary: 'Sucesso', detail: 'Sistemas MUV atualizados na Home e no Portfólio!', life: 3000 })
+  } catch (err) {
+    toast.add({ severity: 'error', summary: 'Erro', detail: 'Falha ao guardar sistemas MUV', life: 3000 })
+  }
+}
+
+function addMuvSystem() {
+  muvSystemsSetting.value.unshift({
+    title: '',
+    subtitle: '',
+    category: 'Plataforma Digital',
+    description: '',
+    link: '',
+    image: '',
+    tagsText: '',
+    active: true
+  })
+}
+
+function moveMuvSystem(idx, direction) {
+  const target = idx + direction
+  if (target < 0 || target >= muvSystemsSetting.value.length) return
+  const list = [...muvSystemsSetting.value]
+  const [item] = list.splice(idx, 1)
+  list.splice(target, 0, item)
+  muvSystemsSetting.value = list
+}
+
+function removeMuvSystem(idx) {
+  confirmation.require({
+    message: 'Deseja remover este sistema da lista?',
+    header: 'Confirmar Remoção',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+      muvSystemsSetting.value.splice(idx, 1)
+    }
+  })
+}
+
 function addAnnouncementMessage() {
     topAnnouncement.value.messages.push({ text: '', link: '' })
 }
@@ -638,7 +713,7 @@ function openNewProject() {
     title: '',
     category: 'web',
     description: '',
-    image: '',
+    images: [],
     tags: '',
     link: '#',
     order: 0
@@ -713,7 +788,7 @@ async function handleFileUpload(event, type) {
     let endpoint = '/upload/banner'
     if (type === 'workshop') endpoint = '/upload/workshop'
     if (type === 'product') endpoint = '/upload/product'
-    if (type === 'project') endpoint = '/upload/course-image' // Reuse course image for projects
+    if (type === 'project' || type.startsWith('system-')) endpoint = '/upload/course-image' // Reuse course image for projects & systems
     if (type === 'gallery') endpoint = '/upload/gallery'
 
     const res = await api.post(endpoint, formData, {
@@ -740,6 +815,9 @@ async function handleFileUpload(event, type) {
     } else if (type.startsWith('partner-')) {
       const idx = parseInt(type.split('-')[1])
       partnersSetting.value[idx].image = res.data.data.url
+    } else if (type.startsWith('system-')) {
+      const idx = parseInt(type.split('-')[1])
+      muvSystemsSetting.value[idx].image = res.data.data.url
     } else {
       workshopForm.value.image = res.data.data.url
     }
@@ -1355,6 +1433,118 @@ onMounted(loadData)
       </div>
     </section>
 
+    <!-- Sistemas Criados pela MUV Section -->
+    <section class="mt-16 mb-16">
+      <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i class="pi pi-desktop text-blue-500"></i>
+          Sistemas & Plataformas Criadas pela MUV
+        </h2>
+        <div class="flex gap-2">
+          <button @click="addMuvSystem" class="btn btn-secondary !py-2 !px-4 text-sm">
+            <i class="pi pi-plus"></i> Adicionar Sistema
+          </button>
+          <button @click="saveMuvSystems" class="btn btn-primary !py-2 !px-6 text-sm">
+            <i class="pi pi-save"></i> Guardar Sistemas
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card p-6 border-l-4 border-blue-500">
+        <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+          Estes sistemas aparecem na página inicial (secção <strong>"Sistemas & Plataformas Criadas pela MUV"</strong>) e no <strong>Portfólio</strong>. Pode adicionar novos sistemas, atualizar links ou fazer upload da imagem sem mexer no código.
+        </p>
+
+        <div class="space-y-4">
+          <div
+            v-for="(sys, index) in muvSystemsSetting"
+            :key="index"
+            class="bg-slate-50 dark:bg-black/20 p-5 rounded-xl border border-slate-200 dark:border-white/5 space-y-4"
+          >
+            <div class="flex flex-col lg:flex-row gap-4 items-start">
+              <!-- Image Preview & Upload -->
+              <div class="w-full lg:w-44 shrink-0 space-y-2">
+                <div class="h-28 rounded-lg overflow-hidden bg-slate-900 border border-black/10 dark:border-white/10 flex items-center justify-center">
+                  <img v-if="sys.image" :src="sys.image" :alt="sys.title" class="w-full h-full object-cover" />
+                  <i v-else class="pi pi-globe text-2xl text-slate-500"></i>
+                </div>
+                <label class="btn btn-secondary !py-1.5 !px-3 text-xs w-full cursor-pointer flex items-center justify-center gap-1.5">
+                  <i class="pi pi-upload text-[11px]"></i>
+                  <span>Carregar Imagem</span>
+                  <input type="file" @change="handleFileUpload($event, `system-${index}`)" class="hidden" accept="image/*" />
+                </label>
+              </div>
+
+              <!-- Fields -->
+              <div class="flex-1 w-full grid sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Nome do Sistema *</label>
+                  <InputText v-model="sys.title" class="input w-full !bg-white dark:!bg-slate-900 !text-sm" placeholder="Ex: SIGDREN – Sistema de Gestão de Drenagem" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Subtítulo / Slogan</label>
+                  <InputText v-model="sys.subtitle" class="input w-full !bg-white dark:!bg-slate-900 !text-sm" placeholder="Ex: Gestão de Drenagem com Precisão" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Link da Plataforma *</label>
+                  <InputText v-model="sys.link" class="input w-full !bg-white dark:!bg-slate-900 !text-sm" placeholder="https://..." />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Categoria</label>
+                  <InputText v-model="sys.category" class="input w-full !bg-white dark:!bg-slate-900 !text-sm" placeholder="Ex: GIS & Infraestruturas" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Descrição</label>
+                  <Textarea v-model="sys.description" rows="2" class="input w-full !bg-white dark:!bg-slate-900 !text-sm" placeholder="Descrição clara do sistema..." />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Tags (separadas por vírgula)</label>
+                  <InputText v-model="sys.tagsText" class="input w-full !bg-white dark:!bg-slate-900 !text-sm" placeholder="GIS, IoT, AI" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">URL da Imagem (ou use o botão Carregar)</label>
+                  <InputText v-model="sys.image" class="input w-full !bg-white dark:!bg-slate-900 !text-sm" placeholder="https://..." />
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="flex lg:flex-col items-center gap-2 shrink-0 self-end lg:self-start">
+                <label class="flex items-center gap-2 cursor-pointer px-3 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  <input type="checkbox" v-model="sys.active" class="accent-blue-600" />
+                  <span>{{ sys.active ? 'Visível' : 'Oculto' }}</span>
+                </label>
+                <div class="flex gap-1.5">
+                  <button
+                    @click="moveMuvSystem(index, -1)"
+                    :disabled="index === 0"
+                    class="btn btn-secondary !p-2 text-xs disabled:opacity-30"
+                    title="Mover para cima"
+                  >
+                    <i class="pi pi-arrow-up"></i>
+                  </button>
+                  <button
+                    @click="moveMuvSystem(index, 1)"
+                    :disabled="index === muvSystemsSetting.length - 1"
+                    class="btn btn-secondary !p-2 text-xs disabled:opacity-30"
+                    title="Mover para baixo"
+                  >
+                    <i class="pi pi-arrow-down"></i>
+                  </button>
+                  <button
+                    @click="removeMuvSystem(index)"
+                    class="btn bg-red-100 dark:bg-red-500/20 text-red-500 dark:text-red-400 border border-red-200 dark:border-red-500/20 hover:bg-red-500 hover:text-white !p-2"
+                    title="Remover Sistema"
+                  >
+                    <i class="pi pi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Portfolio Section -->
     <section class="mt-16">
       <div class="flex justify-between items-center mb-6">
@@ -1370,7 +1560,7 @@ onMounted(loadData)
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div v-for="project in projects" :key="project._id" class="glass-card overflow-hidden group">
           <div class="h-40 relative">
-            <img :src="project.image" class="w-full h-full object-cover opacity-80" />
+            <img :src="project.images?.[0] || project.image" class="w-full h-full object-cover opacity-80" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent"></div>
             <div class="absolute top-2 right-2">
               <span class="text-[10px] bg-primary-500/80 text-white px-2 py-1 rounded-full uppercase font-bold">{{ project.category }}</span>

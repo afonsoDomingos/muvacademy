@@ -11,6 +11,7 @@ import ServiceRequestModal from '@/components/services/ServiceRequestModal.vue'
 import api from '@/services/api'
 import Dialog from 'primevue/dialog'
 import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeEmbedUrl } from '@/utils/youtube'
+import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
 
 const { t, locale } = useI18n()
 const courseStore = useCourseStore()
@@ -25,6 +26,10 @@ const partners = ref([])
 const galleryPhotos = ref([])
 const youtubeShorts = ref([])
 const shortsTrackRef = ref(null)
+const muvSystems = ref([])
+const selectedSystemCategory = ref('Todos')
+const showSystemModal = ref(false)
+const selectedSystem = ref(null)
 const aboutUs = ref({
   title: 'MUV Educação e Engenharia',
   description:
@@ -223,10 +228,32 @@ const scrollShorts = (direction) => {
   })
 }
 
+const activeSystems = computed(() => {
+  return (muvSystems.value || []).filter(s => s && s.active !== false && s.title)
+})
+
+const systemCategories = computed(() => {
+  const cats = new Set(['Todos'])
+  activeSystems.value.forEach(s => {
+    if (s.category) cats.add(s.category)
+  })
+  return Array.from(cats)
+})
+
+const filteredSystems = computed(() => {
+  if (selectedSystemCategory.value === 'Todos') return activeSystems.value
+  return activeSystems.value.filter(s => s.category === selectedSystemCategory.value)
+})
+
+const openSystemModal = (sys) => {
+  selectedSystem.value = sys
+  showSystemModal.value = true
+}
+
 onMounted(async () => {
   try {
     loading.value = true
-    const [coursesData, bannersData, servicesData, workshopsRes, aboutRes, partnersRes, galleryRes, shortsRes] = await Promise.all([
+    const [coursesData, bannersData, servicesData, workshopsRes, aboutRes, partnersRes, galleryRes, shortsRes, systemsRes] = await Promise.all([
       courseStore.fetchFeaturedCourses().catch(e => { console.error('FeaturedCourses Error:', e); return [] }),
       contentStore.fetchHomeBanners().catch(e => { console.error('Banners Error:', e); return [] }),
       contentStore.fetchServices().catch(e => { console.error('Services Error:', e); return [] }),
@@ -234,7 +261,8 @@ onMounted(async () => {
       api.get('/content/settings/about_us').catch(e => { console.error('About Error:', e); return { data: { data: { setting: null } } } }),
       api.get('/content/settings/partners').catch(e => { console.error('Partners Error:', e); return { data: { data: { setting: null } } } }),
       api.get('/gallery').catch(e => { console.error('Gallery Error:', e); return { data: { data: { photos: [] } } } }),
-      api.get('/content/settings/youtube_shorts').catch(e => { console.error('Shorts Error:', e); return { data: { data: { setting: null } } } })
+      api.get('/content/settings/youtube_shorts').catch(e => { console.error('Shorts Error:', e); return { data: { data: { setting: null } } } }),
+      api.get('/content/settings/muv_systems').catch(e => { console.error('Systems Error:', e); return { data: { data: { setting: null } } } })
     ])
 
     featuredCourses.value = coursesData || []
@@ -257,6 +285,13 @@ onMounted(async () => {
       youtubeShorts.value = shortsSetting.value
     } else {
       youtubeShorts.value = DEFAULT_YOUTUBE_SHORTS
+    }
+
+    const systemsSetting = systemsRes.data?.data?.setting
+    if (systemsSetting && Array.isArray(systemsSetting.value)) {
+      muvSystems.value = systemsSetting.value
+    } else {
+      muvSystems.value = DEFAULT_MUV_SYSTEMS
     }
 
     setTimeout(handleAutoScroll, 300)
@@ -725,6 +760,113 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
       </div>
     </section>
 
+    <!-- 4B. MUV DIGITAL SYSTEMS & PLATFORMS SHOWCASE -->
+    <section v-if="activeSystems.length > 0" id="systems" class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c] border-t border-black/[0.06] dark:border-white/10">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-5">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-[#5c5e62] dark:text-zinc-400 mb-1.5">
+              Ecossistema Digital MUV
+            </p>
+            <h2 class="text-3xl sm:text-4xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+              Sistemas & Plataformas Criadas pela MUV
+            </h2>
+            <p class="text-sm text-[#5c5e62] dark:text-zinc-400 mt-2 max-w-2xl">
+              Soluções próprias de inteligência artificial, gestão estratégica, engenharia, IoT e educação em produção.
+            </p>
+          </div>
+          <RouterLink
+            to="/portifolio"
+            class="btn btn-secondary text-xs shrink-0 self-start lg:self-auto"
+          >
+            Ver Portfólio Completo <i class="pi pi-arrow-right text-[11px]"></i>
+          </RouterLink>
+        </div>
+
+        <!-- Category Pills -->
+        <div class="flex flex-wrap gap-2 mb-8">
+          <button
+            v-for="cat in systemCategories"
+            :key="cat"
+            @click="selectedSystemCategory = cat"
+            class="px-4 py-1.5 rounded-[4px] text-xs font-medium transition-colors border"
+            :class="selectedSystemCategory === cat
+              ? 'bg-[#171a20] dark:bg-white text-white dark:text-[#171a20] border-transparent'
+              : 'bg-[#f4f4f4] dark:bg-white/5 text-[#393c41] dark:text-zinc-300 border-black/[0.06] dark:border-white/10 hover:bg-black/5'"
+          >
+            {{ cat }}
+          </button>
+        </div>
+
+        <!-- Systems Grid -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div
+            v-for="(sys, idx) in filteredSystems"
+            :key="sys.link || sys.title || idx"
+            class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/10 flex flex-col group transition-shadow duration-300 hover:shadow-lg"
+          >
+            <div @click="openSystemModal(sys)" class="relative h-48 overflow-hidden bg-[#171a20] cursor-pointer">
+              <img
+                :src="sys.image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80'"
+                :alt="sys.title"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+              <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                <span v-if="sys.category" class="px-2.5 py-1 rounded-[4px] bg-black/60 backdrop-blur-sm text-white text-[10px] font-semibold uppercase tracking-wider">
+                  {{ sys.category }}
+                </span>
+                <span class="w-7 h-7 rounded-[4px] bg-white/90 text-[#171a20] flex items-center justify-center text-[11px] font-semibold">
+                  {{ String(idx + 1).padStart(2, '0') }}
+                </span>
+              </div>
+              <div v-if="sys.subtitle" class="absolute bottom-3.5 left-4 right-4">
+                <p class="text-white/90 text-xs font-medium line-clamp-1">{{ sys.subtitle }}</p>
+              </div>
+            </div>
+
+            <div class="p-6 flex flex-col flex-1">
+              <h3 class="text-lg font-semibold text-[#171a20] dark:text-white mb-2 leading-snug">
+                {{ sys.title }}
+              </h3>
+              <p class="text-sm text-[#5c5e62] dark:text-zinc-400 leading-relaxed mb-4 flex-1 line-clamp-3">
+                {{ sys.description }}
+              </p>
+
+              <div v-if="sys.tags && sys.tags.length" class="flex flex-wrap gap-1.5 mb-5">
+                <span
+                  v-for="tag in sys.tags.slice(0, 3)"
+                  :key="tag"
+                  class="px-2 py-0.5 rounded-[4px] bg-white dark:bg-white/5 border border-black/[0.06] dark:border-white/10 text-[10px] font-medium text-[#393c41] dark:text-zinc-300"
+                >
+                  {{ tag }}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2.5 pt-4 border-t border-black/[0.06] dark:border-white/10 mt-auto">
+                <a
+                  v-if="sys.link && sys.link !== '#'"
+                  :href="sys.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 px-4 py-2 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-xs font-medium text-center transition-colors inline-flex items-center justify-center gap-1.5"
+                >
+                  Aceder ao Sistema <i class="pi pi-external-link text-[10px]"></i>
+                </a>
+                <button
+                  @click="openSystemModal(sys)"
+                  class="px-4 py-2 rounded-[4px] bg-white dark:bg-zinc-800 hover:bg-black/5 dark:hover:bg-zinc-700 text-[#171a20] dark:text-white text-xs font-medium border border-black/[0.08] dark:border-white/10 transition-colors"
+                >
+                  Detalhes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 5. FEATURE STRIP (Minimalist Architectural Bar) -->
     <section class="py-10 border-y border-black/[0.06] dark:border-white/10 bg-[#f4f4f4] dark:bg-[#141416]">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 grid grid-cols-2 lg:grid-cols-4 gap-6">
@@ -1081,6 +1223,59 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
       v-model:visible="showServiceModal"
       :service="selectedService"
     />
+
+    <!-- System Detail Modal -->
+    <Dialog
+      v-model:visible="showSystemModal"
+      modal
+      dismissableMask
+      :header="selectedSystem?.title"
+      class="w-full max-w-2xl bg-white dark:bg-[#141416] overflow-hidden p-0"
+      contentClass="!p-0 overflow-hidden"
+    >
+      <div v-if="selectedSystem" class="bg-white dark:bg-[#141416]">
+        <div class="h-56 w-full relative overflow-hidden bg-[#171a20]">
+          <img :src="selectedSystem.image" :alt="selectedSystem.title" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent"></div>
+          <div class="absolute bottom-4 left-6 right-6">
+            <span v-if="selectedSystem.category" class="px-2.5 py-1 rounded-[4px] bg-[#3e6ae1] text-white text-[10px] font-semibold uppercase tracking-wider inline-block mb-2">
+              {{ selectedSystem.category }}
+            </span>
+            <p v-if="selectedSystem.subtitle" class="text-white/90 text-sm font-medium">{{ selectedSystem.subtitle }}</p>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8">
+          <h3 class="text-xl font-display font-semibold text-[#171a20] dark:text-white mb-3">{{ selectedSystem.title }}</h3>
+          <p class="text-sm text-[#5c5e62] dark:text-zinc-300 leading-relaxed mb-6">{{ selectedSystem.description }}</p>
+          <div v-if="selectedSystem.tags && selectedSystem.tags.length" class="flex flex-wrap gap-2 mb-6">
+            <span
+              v-for="tag in selectedSystem.tags"
+              :key="tag"
+              class="px-2.5 py-1 rounded-[4px] bg-[#f4f4f4] dark:bg-white/5 border border-black/[0.06] dark:border-white/10 text-xs font-medium text-[#171a20] dark:text-zinc-300"
+            >
+              {{ tag }}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a
+              v-if="selectedSystem.link && selectedSystem.link !== '#'"
+              :href="selectedSystem.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary text-sm"
+            >
+              Abrir Plataforma <i class="pi pi-external-link text-xs"></i>
+            </a>
+            <button
+              @click="showSystemModal = false; openServiceModal({ title: { pt: `Demo / Proposta: ${selectedSystem.title}`, en: selectedSystem.title } })"
+              class="btn btn-secondary text-sm"
+            >
+              Solicitar Demonstração
+            </button>
+          </div>
+        </div>
+      </div>
+    </Dialog>
 
     <!-- Workshop Image Preview Modal -->
     <Dialog
