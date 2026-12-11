@@ -14,13 +14,13 @@ export const WORK_PORTFOLIO_SECTIONS = [
     subtitle: 'Consultoria técnica, financeira, estratégica e de engenharia para instituições e empresas.',
     icon: 'pi pi-briefcase',
     items: [
-      // Exemplo de estrutura para adicionar novos projectos de consultoria:
-      // {
-      //   title: 'Nome do Projecto de Consultoria',
-      //   client: 'Nome da Entidade / Cliente',
-      //   year: '2026',
-      //   description: 'Breve descrição do âmbito e impacto da consultoria.'
-      // }
+      {
+        title: 'Inspecção Técnica e Diagnóstico de Quadros Eléctricos',
+        client: 'Engenharia & Consultoria Eléctrica',
+        category: 'Consultorias',
+        description: 'Avaliação técnica, medições eléctricas, verificação de disjuntores e conformidade em quadros de distribuição.',
+        image: '/images/portfolio/quadro-electrico-inspecao.jpg'
+      }
     ]
   },
   {
@@ -30,13 +30,13 @@ export const WORK_PORTFOLIO_SECTIONS = [
     subtitle: 'Fornecimento de equipamentos eléctricos, sistemas de energia, materiais técnicos e soluções tecnológicas.',
     icon: 'pi pi-box',
     items: [
-      // Exemplo de estrutura para adicionar novos fornecimentos:
-      // {
-      //   title: 'Nome do Fornecimento / Contrato',
-      //   client: 'Nome da Entidade / Cliente',
-      //   year: '2026',
-      //   description: 'Breve descrição dos bens e materiais fornecidos.'
-      // }
+      {
+        title: 'Fornecimento e Montagem de Iluminação Solar LED (90W)',
+        client: 'Energia Solar & Iluminação Pública',
+        category: 'Fornecimento de Bens e Materiais',
+        description: 'Fornecimento e instalação de luminárias solares autónomas de 90W para iluminação exterior eficiente e sustentável.',
+        image: '/images/portfolio/iluminacao-solar-90w.jpg'
+      }
     ]
   }
 ]

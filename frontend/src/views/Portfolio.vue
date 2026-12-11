@@ -125,9 +125,25 @@ const workPortfolioSections = computed(() => {
         projectRef: p
       }))
 
+    const staticItems = (section.items || []).map((item, idx) => ({
+      ...item,
+      _id: `work-${section.id}-${idx}`,
+      projectRef: item.image
+        ? {
+            title: item.title,
+            subtitle: item.client || '',
+            category: item.category || section.title,
+            description: item.description || '',
+            images: [item.image],
+            image: item.image,
+            tags: item.tags || []
+          }
+        : null
+    }))
+
     return {
       ...section,
-      allItems: [...(section.items || []), ...dynamicItems]
+      allItems: [...staticItems, ...dynamicItems]
     }
   })
 })
@@ -268,28 +284,42 @@ const onImageError = (event, idx = 0) => {
             </div>
           </div>
 
-          <div v-if="work.allItems.length > 0" class="space-y-3 flex-grow">
+          <div v-if="work.allItems.length > 0" class="space-y-4 flex-grow">
             <div
               v-for="(item, idx) in work.allItems"
               :key="item._id || idx"
               @click="item.projectRef ? openProjectDetails(item.projectRef) : null"
-              class="bg-white dark:bg-[#191a1f] rounded-lg p-4 border border-black/[0.06] dark:border-white/10 transition-all"
-              :class="{ 'cursor-pointer hover:border-[#3e6ae1]/40 hover:shadow-sm': item.projectRef }"
+              class="group bg-white dark:bg-[#191a1f] rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/10 transition-all"
+              :class="{ 'cursor-pointer hover:border-[#3e6ae1]/40 hover:shadow-md': item.projectRef }"
             >
-              <div class="flex items-start justify-between gap-2 mb-1">
-                <h4 class="text-sm font-semibold text-[#171a20] dark:text-white">
-                  {{ item.title }}
-                </h4>
-                <span v-if="item.year" class="text-[11px] font-medium text-[#3e6ae1] shrink-0">
-                  {{ item.year }}
+              <div v-if="item.image" class="relative h-56 w-full overflow-hidden bg-[#171a20]">
+                <img
+                  :src="item.image"
+                  :alt="item.title"
+                  class="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                  loading="lazy"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-[4px] bg-black/60 backdrop-blur-sm text-white text-[10px] font-semibold uppercase tracking-wider">
+                  Trabalho Realizado
                 </span>
               </div>
-              <p v-if="item.client" class="text-xs font-medium text-[#5c5e62] dark:text-zinc-400 mb-1">
-                {{ item.client }}
-              </p>
-              <p v-if="item.description" class="text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed">
-                {{ item.description }}
-              </p>
+              <div class="p-4">
+                <div class="flex items-start justify-between gap-2 mb-1">
+                  <h4 class="text-sm font-semibold text-[#171a20] dark:text-white">
+                    {{ item.title }}
+                  </h4>
+                  <span v-if="item.year" class="text-[11px] font-medium text-[#3e6ae1] shrink-0">
+                    {{ item.year }}
+                  </span>
+                </div>
+                <p v-if="item.client" class="text-xs font-medium text-[#3e6ae1] mb-1.5">
+                  {{ item.client }}
+                </p>
+                <p v-if="item.description" class="text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed">
+                  {{ item.description }}
+                </p>
+              </div>
             </div>
           </div>
 
