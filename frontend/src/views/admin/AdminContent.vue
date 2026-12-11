@@ -198,7 +198,8 @@ async function loadData() {
      } else {
          projectCategoriesSetting.value = [
            { id: 'web', label: 'WEB / APPS' },
-           { id: 'consultoria', label: 'CONSULTORIA' },
+           { id: 'consultorias', label: 'Consultorias' },
+           { id: 'fornecimento', label: 'Fornecimento de Bens e Materiais' },
            { id: 'manutencao', label: 'Montagem e Manutenção' }
          ];
      }

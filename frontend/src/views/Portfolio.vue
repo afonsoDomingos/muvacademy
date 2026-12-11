@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { contentService } from '@/services/content.service'
 import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
+import { WORK_PORTFOLIO_SECTIONS } from '@/data/portfolioWorkData'
 import Dialog from 'primevue/dialog'
 
 const activeCategory = ref('all')
@@ -107,6 +108,30 @@ const filteredProjects = computed(() => {
   return combinedItems.value.filter(p => p.category === activeCategory.value)
 })
 
+const workPortfolioSections = computed(() => {
+  return WORK_PORTFOLIO_SECTIONS.map(section => {
+    const matchingCategories = section.id === 'consultorias'
+      ? ['consultorias', 'consultoria']
+      : ['fornecimento']
+
+    const dynamicItems = (projects.value || [])
+      .filter(p => matchingCategories.includes((p.category || '').toLowerCase()))
+      .map(p => ({
+        _id: p._id,
+        title: p.title,
+        client: p.subtitle || '',
+        year: p.year || '',
+        description: p.description || '',
+        projectRef: p
+      }))
+
+    return {
+      ...section,
+      allItems: [...(section.items || []), ...dynamicItems]
+    }
+  })
+})
+
 const getCategoryLabel = (catId) => {
   const found = categories.value.find(c => c.id === catId)
   return found ? found.label : catId
@@ -203,6 +228,83 @@ const onImageError = (event, idx = 0) => {
             +{{ stat.value }}
           </div>
           <p class="text-xs font-semibold uppercase tracking-wider text-[#5c5e62] dark:text-zinc-400">{{ stat.label }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portefólio de Trabalhos: 1. Consultorias | 2. Fornecimento de Bens e Materiais -->
+    <section class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 mb-14">
+      <div class="mb-8">
+        <p class="text-xs font-semibold tracking-widest uppercase text-[#3e6ae1] mb-2">
+          Áreas de Actuação
+        </p>
+        <h2 class="text-2xl md:text-3xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+          Portefólio de Trabalhos
+        </h2>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div
+          v-for="work in workPortfolioSections"
+          :key="work.id"
+          class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl p-6 sm:p-8 border border-black/[0.06] dark:border-white/10 flex flex-col"
+        >
+          <div class="flex items-start justify-between gap-4 pb-5 mb-5 border-b border-black/[0.06] dark:border-white/10">
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-lg bg-[#eef3fd] dark:bg-[#3e6ae1]/15 text-[#3e6ae1] flex items-center justify-center shrink-0">
+                <i :class="work.icon" class="text-lg"></i>
+              </div>
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-widest text-[#3e6ae1]">
+                  {{ work.number }}
+                </span>
+                <h3 class="text-xl font-display font-semibold text-[#171a20] dark:text-white">
+                  {{ work.title }}
+                </h3>
+                <p class="text-xs sm:text-sm text-[#5c5e62] dark:text-zinc-400 mt-1 leading-relaxed">
+                  {{ work.subtitle }}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="work.allItems.length > 0" class="space-y-3 flex-grow">
+            <div
+              v-for="(item, idx) in work.allItems"
+              :key="item._id || idx"
+              @click="item.projectRef ? openProjectDetails(item.projectRef) : null"
+              class="bg-white dark:bg-[#191a1f] rounded-lg p-4 border border-black/[0.06] dark:border-white/10 transition-all"
+              :class="{ 'cursor-pointer hover:border-[#3e6ae1]/40 hover:shadow-sm': item.projectRef }"
+            >
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <h4 class="text-sm font-semibold text-[#171a20] dark:text-white">
+                  {{ item.title }}
+                </h4>
+                <span v-if="item.year" class="text-[11px] font-medium text-[#3e6ae1] shrink-0">
+                  {{ item.year }}
+                </span>
+              </div>
+              <p v-if="item.client" class="text-xs font-medium text-[#5c5e62] dark:text-zinc-400 mb-1">
+                {{ item.client }}
+              </p>
+              <p v-if="item.description" class="text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed">
+                {{ item.description }}
+              </p>
+            </div>
+          </div>
+
+          <div
+            v-else
+            class="flex-grow flex flex-col items-center justify-center text-center py-8 px-4 rounded-lg bg-white/70 dark:bg-[#191a1f]/70 border border-dashed border-black/[0.1] dark:border-white/10"
+          >
+            <i :class="work.icon" class="text-2xl text-[#3e6ae1]/70 mb-2"></i>
+            <p class="text-sm font-medium text-[#171a20] dark:text-white mb-1">
+              Espaço preparado para registos de {{ work.title }}
+            </p>
+            <p class="text-xs text-[#5c5e62] dark:text-zinc-400 max-w-sm">
+              Adicione trabalhos através do Painel Admin (categoria "{{ work.title }}") ou em <code class="text-[11px]">src/data/portfolioWorkData.js</code>.
+            </p>
+          </div>
         </div>
       </div>
     </section>
