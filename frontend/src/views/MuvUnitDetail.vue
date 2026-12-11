@@ -1,9 +1,18 @@
 <script setup>
-import { computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { findMuvUnitBySlug, getAllMuvUnits } from '@/data/muvUnitsData'
+import Dialog from 'primevue/dialog'
 
 const route = useRoute()
+const showImageModal = ref(false)
+const selectedImageItem = ref(null)
+
+const openImageModal = (work) => {
+  if (!work?.image) return
+  selectedImageItem.value = work
+  showImageModal.value = true
+}
 
 const unit = computed(() => findMuvUnitBySlug(route.params.slug))
 
@@ -159,8 +168,23 @@ watch(() => route.params.slug, scrollToTop)
                 :key="work.title"
                 class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/10 flex flex-col"
               >
-                <div v-if="work.image" class="h-56 overflow-hidden bg-[#171a20]">
-                  <img :src="work.image" :alt="work.title" class="w-full h-full object-cover" loading="lazy" />
+                <div
+                  v-if="work.image"
+                  @click="openImageModal(work)"
+                  class="group relative h-56 overflow-hidden bg-[#171a20] cursor-pointer"
+                  title="Clique para ampliar a imagem"
+                >
+                  <img
+                    :src="work.image"
+                    :alt="work.title"
+                    class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  <div class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                    <span class="opacity-0 group-hover:opacity-100 transition-opacity px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-medium inline-flex items-center gap-1.5">
+                      <i class="pi pi-search-plus text-xs"></i> Ampliar imagem
+                    </span>
+                  </div>
                 </div>
                 <div class="p-6">
                   <span class="text-[11px] font-semibold uppercase tracking-wider text-[#3e6ae1]">
@@ -277,5 +301,25 @@ watch(() => route.params.slug, scrollToTop)
         Voltar ao Início
       </RouterLink>
     </section>
+
+    <!-- Full Image Lightbox Modal -->
+    <Dialog
+      v-model:visible="showImageModal"
+      modal
+      dismissableMask
+      :header="selectedImageItem?.title"
+      class="w-full max-w-5xl bg-white dark:bg-[#141416] overflow-hidden p-0"
+      contentClass="!p-0 overflow-hidden"
+    >
+      <div v-if="selectedImageItem" class="bg-[#0e0e11] flex flex-col">
+        <div class="flex items-center justify-center p-2 sm:p-4 max-h-[82vh] overflow-auto">
+          <img
+            :src="selectedImageItem.image"
+            :alt="selectedImageItem.title"
+            class="max-w-full max-h-[78vh] w-auto h-auto object-contain rounded-lg"
+          />
+        </div>
+      </div>
+    </Dialog>
   </div>
 </template>

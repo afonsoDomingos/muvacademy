@@ -589,12 +589,12 @@ const onImageError = (event, idx = 0) => {
       contentClass="!p-0 overflow-hidden"
     >
       <div v-if="selectedProject" class="flex flex-col lg:flex-row">
-        <div class="w-full lg:w-1/2 p-6 bg-[#f4f4f4] dark:bg-black/20">
-          <div class="aspect-video rounded-xl overflow-hidden bg-[#171a20] mb-4">
+        <div class="w-full lg:w-1/2 p-6 bg-[#f4f4f4] dark:bg-black/20 flex flex-col justify-center">
+          <div class="rounded-xl overflow-hidden bg-[#171a20] mb-4 flex items-center justify-center max-h-[60vh]">
             <img
               :src="selectedProject.images?.[activeThumbIndex] || selectedProject.images?.[0] || selectedProject.image"
               :alt="selectedProject.title"
-              class="w-full h-full object-cover"
+              class="w-full max-h-[60vh] object-contain"
             />
           </div>
           <div v-if="selectedProject.images?.length > 1" class="flex gap-2">
