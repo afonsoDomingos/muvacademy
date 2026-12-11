@@ -83,8 +83,8 @@ onUnmounted(() => {
         <!-- Brand Wordmark (Tesla-inspired spacing) -->
         <RouterLink to="/" class="flex items-center gap-2.5 group shrink-0" @click="closeMenus">
           <img :src="logoImg" alt="MUV Academy" class="h-7 w-auto transition-transform duration-200 group-hover:scale-105" />
-          <span class="text-[15px] font-display font-bold tracking-[0.28em] uppercase text-[#171a20] dark:text-white">
-            MUV
+          <span class="text-[15px] font-display font-bold tracking-[0.22em] uppercase text-[#171a20] dark:text-white">
+            MUV GROUP
           </span>
         </RouterLink>
 
