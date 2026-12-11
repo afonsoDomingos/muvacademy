@@ -16,7 +16,7 @@ export function toSlug(name = '') {
 
 const CUSTOM_UNIT_DATA = {
   'muv-tech': {
-    banner: '/images/hero-premium.png',
+    banner: '/images/banners/tech-banner.jpg',
     highlights: [
       'Transformação digital para empresas e instituições públicas',
       'Arquitectura de soluções tecnológicas modernas e escaláveis',
@@ -172,6 +172,17 @@ const CUSTOM_UNIT_DATA = {
   }
 }
 
+const PILLAR_DEFAULT_BANNERS = {
+  tecnologia: '/images/banners/tech-banner.jpg',
+  engenharia: '/images/banners/engineering-banner.jpg',
+  financas: '/images/banners/business-banner.jpg',
+  inovacao: '/images/banners/smart-solutions-banner.jpg',
+  educacao: '/images/banners/education-banner.jpg',
+  escolas: '/images/banners/education-banner.jpg',
+  produtos: '/images/banners/business-banner.jpg',
+  associadas: '/images/banners/engineering-banner.jpg'
+}
+
 export function getAllMuvUnits() {
   const allUnits = []
   const allWorks = WORK_PORTFOLIO_SECTIONS.flatMap((s) => s.allItems || s.items || [])
@@ -203,7 +214,7 @@ export function getAllMuvUnits() {
         pillarNumber: pillar.number,
         pillarTitle: pillar.title,
         pillarIcon: pillar.icon,
-        banner: custom.banner || '/images/hero-premium.png',
+        banner: custom.banner || PILLAR_DEFAULT_BANNERS[pillar.id] || '/images/banners/tech-banner.jpg',
         highlights: custom.highlights || [
           `Soluções integradas em ${pillar.title}`,
           'Equipa técnica multidisciplinar com experiência comprovada',
