@@ -111,7 +111,7 @@ const CUSTOM_UNIT_DATA = {
     trainers: ['Gil Vilanculos', 'Mario Deus']
   },
   'muv-reliability': {
-    banner: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1600&q=80',
+    banner: '/images/banners/engineering-banner.jpg',
     highlights: [
       'Planeamento e gestão de manutenção preventiva e correctiva',
       'Engenharia de fiabilidade e optimização do ciclo de vida de activos',
@@ -162,7 +162,7 @@ const CUSTOM_UNIT_DATA = {
     ctaLabel: 'Explorar Todos os Cursos'
   },
   'muv-research': {
-    banner: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1600&q=80',
+    banner: '/images/banners/education-banner.jpg',
     highlights: [
       'Investigação científica aplicada em energia, inteligência artificial e transformação digital',
       'Estudos técnico-económicos, avaliações de campo e publicações institucionais',

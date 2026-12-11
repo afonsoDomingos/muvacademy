@@ -198,9 +198,9 @@ const onImageError = (event, idx = 0) => {
     <!-- Architectural Hero Section -->
     <section class="bg-[#171a20] text-white py-16 mb-12 relative overflow-hidden">
       <img
-        src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1600&q=80"
+        src="/images/banners/tech-banner.jpg"
         alt="Portfólio MUV"
-        class="absolute inset-0 w-full h-full object-cover opacity-25"
+        class="absolute inset-0 w-full h-full object-cover opacity-40"
       />
       <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent"></div>
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
