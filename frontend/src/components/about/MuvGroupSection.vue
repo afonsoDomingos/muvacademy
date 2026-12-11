@@ -1,13 +1,10 @@
 <script setup>
 import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { MUV_GROUP_META, MUV_GROUP_PILLARS } from '@/data/aboutData'
+import { toSlug } from '@/data/muvUnitsData'
 
-const expandedUnit = ref(null)
 const showSchools = ref(false)
-
-const toggleUnit = (name) => {
-  expandedUnit.value = expandedUnit.value === name ? null : name
-}
 
 const getPillar = (id) => MUV_GROUP_PILLARS.find((p) => p.id === id) || { items: [] }
 
@@ -130,37 +127,22 @@ const associatedInitiatives = getPillar('associadas').items
 
             <!-- Units List -->
             <div class="p-4 space-y-2 flex-grow">
-              <button
+              <RouterLink
                 v-for="item in div.items"
                 :key="item.name"
-                type="button"
-                @click="toggleUnit(item.name)"
-                class="w-full text-left px-3 py-2.5 rounded-lg border transition-all"
-                :class="[
-                  expandedUnit === item.name
-                    ? 'bg-[#f4f6fa] dark:bg-white/10 border-black/15 dark:border-white/20'
-                    : 'bg-[#fafafa] dark:bg-[#191a1f] border-black/[0.05] dark:border-white/[0.06] hover:border-black/15 dark:hover:border-white/15'
-                ]"
+                :to="`/grupo/${toSlug(item.name)}`"
+                class="group block w-full text-left px-3 py-2.5 rounded-lg border bg-[#fafafa] dark:bg-[#191a1f] border-black/[0.05] dark:border-white/[0.06] hover:bg-[#f0f4ff] dark:hover:bg-white/10 hover:border-[#3e6ae1]/35 transition-all"
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <span :class="div.accentDot" class="w-1.5 h-1.5 rounded-full shrink-0"></span>
-                    <span class="text-xs sm:text-[13px] font-semibold text-[#171a20] dark:text-white truncate">
+                    <span class="text-xs sm:text-[13px] font-semibold text-[#171a20] dark:text-white group-hover:text-[#3e6ae1] transition-colors truncate">
                       {{ item.name }}
                     </span>
                   </div>
-                  <i
-                    class="pi text-[10px] text-[#5c5e62] dark:text-zinc-400 shrink-0 transition-transform"
-                    :class="expandedUnit === item.name ? 'pi-chevron-up' : 'pi-chevron-down'"
-                  ></i>
+                  <i class="pi pi-arrow-right text-[10px] text-[#5c5e62] dark:text-zinc-400 group-hover:text-[#3e6ae1] group-hover:translate-x-0.5 shrink-0 transition-all"></i>
                 </div>
-                <p
-                  v-if="expandedUnit === item.name && item.description"
-                  class="text-[11px] text-[#5c5e62] dark:text-zinc-400 mt-2 pl-4 leading-relaxed"
-                >
-                  {{ item.description }}
-                </p>
-              </button>
+              </RouterLink>
             </div>
           </div>
         </div>
@@ -187,21 +169,25 @@ const associatedInitiatives = getPillar('associadas').items
           <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-black/[0.06] dark:divide-white/10">
             <!-- MUV Academy -->
             <div class="p-6">
-              <div class="flex items-start justify-between gap-4">
+              <RouterLink
+                :to="`/grupo/${toSlug(educationItems[0]?.name || 'MUV Academy')}`"
+                class="group flex items-start justify-between gap-4"
+              >
                 <div class="flex items-start gap-3.5">
                   <div class="w-11 h-11 rounded-xl bg-[#f3f0fa] dark:bg-[#5b4b8a]/25 text-[#5b4b8a] dark:text-[#a78bfa] flex items-center justify-center shrink-0">
                     <i class="pi pi-graduation-cap text-xl"></i>
                   </div>
                   <div>
-                    <h4 class="text-base font-display font-semibold text-[#171a20] dark:text-white">
+                    <h4 class="text-base font-display font-semibold text-[#171a20] dark:text-white group-hover:text-[#3e6ae1] transition-colors inline-flex items-center gap-2">
                       {{ educationItems[0]?.name || 'MUV Academy' }}
+                      <i class="pi pi-arrow-right text-xs opacity-60 group-hover:translate-x-0.5 transition-transform"></i>
                     </h4>
                     <p class="text-xs text-[#5c5e62] dark:text-zinc-400 mt-1 leading-relaxed">
                       {{ educationItems[0]?.description }}
                     </p>
                   </div>
                 </div>
-              </div>
+              </RouterLink>
 
               <!-- Toggleable 8 Specialized Schools -->
               <div class="mt-4 pt-4 border-t border-black/[0.06] dark:border-white/10">
@@ -214,31 +200,37 @@ const associatedInitiatives = getPillar('associadas').items
                   {{ showSchools ? 'Ocultar' : 'Ver' }} {{ specializedSchools.length }} Escolas Especializadas da MUV Academy
                 </button>
                 <div v-if="showSchools" class="grid sm:grid-cols-2 gap-2 mt-3">
-                  <div
+                  <RouterLink
                     v-for="school in specializedSchools"
                     :key="school.name"
-                    class="px-3 py-2 rounded-lg bg-[#f8f9fb] dark:bg-[#191a1f] border border-black/[0.05] dark:border-white/10 text-[11px] font-medium text-[#171a20] dark:text-zinc-200"
+                    :to="`/grupo/${toSlug(school.name)}`"
+                    class="px-3 py-2 rounded-lg bg-[#f8f9fb] dark:bg-[#191a1f] border border-black/[0.05] dark:border-white/10 hover:border-[#3e6ae1]/40 hover:text-[#3e6ae1] text-[11px] font-medium text-[#171a20] dark:text-zinc-200 transition-colors flex items-center justify-between gap-2"
                   >
-                    {{ school.name }}
-                  </div>
+                    <span class="truncate">{{ school.name }}</span>
+                    <i class="pi pi-arrow-right text-[9px] opacity-60 shrink-0"></i>
+                  </RouterLink>
                 </div>
               </div>
             </div>
 
             <!-- MUV Research -->
-            <div class="p-6 flex items-start gap-3.5">
+            <RouterLink
+              :to="`/grupo/${toSlug(educationItems[1]?.name || 'MUV Research')}`"
+              class="group p-6 flex items-start gap-3.5 hover:bg-[#fafafa] dark:hover:bg-white/[0.02] transition-colors"
+            >
               <div class="w-11 h-11 rounded-xl bg-[#f3f0fa] dark:bg-[#5b4b8a]/25 text-[#5b4b8a] dark:text-[#a78bfa] flex items-center justify-center shrink-0">
                 <i class="pi pi-search text-lg"></i>
               </div>
               <div>
-                <h4 class="text-base font-display font-semibold text-[#171a20] dark:text-white">
+                <h4 class="text-base font-display font-semibold text-[#171a20] dark:text-white group-hover:text-[#3e6ae1] transition-colors inline-flex items-center gap-2">
                   {{ educationItems[1]?.name || 'MUV Research' }}
+                  <i class="pi pi-arrow-right text-xs opacity-60 group-hover:translate-x-0.5 transition-transform"></i>
                 </h4>
                 <p class="text-xs text-[#5c5e62] dark:text-zinc-400 mt-1 leading-relaxed">
                   {{ educationItems[1]?.description }}
                 </p>
               </div>
-            </div>
+            </RouterLink>
           </div>
         </div>
       </div>
@@ -259,14 +251,18 @@ const associatedInitiatives = getPillar('associadas').items
             </span>
           </div>
           <div class="grid sm:grid-cols-2 gap-2.5">
-            <div
+            <RouterLink
               v-for="prod in commercialProducts"
               :key="prod.name"
-              class="px-3.5 py-2.5 rounded-lg bg-[#f8f9fb] dark:bg-[#191a1f] border border-black/[0.05] dark:border-white/10"
+              :to="`/grupo/${toSlug(prod.name)}`"
+              class="group px-3.5 py-2.5 rounded-lg bg-[#f8f9fb] dark:bg-[#191a1f] border border-black/[0.05] dark:border-white/10 hover:border-[#3e6ae1]/40 transition-colors flex items-center justify-between gap-2"
             >
-              <div class="text-xs font-semibold text-[#171a20] dark:text-white">{{ prod.name }}</div>
-              <div class="text-[11px] text-[#5c5e62] dark:text-zinc-400 mt-0.5">{{ prod.description }}</div>
-            </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#171a20] dark:text-white group-hover:text-[#3e6ae1] transition-colors truncate">{{ prod.name }}</div>
+                <div class="text-[11px] text-[#5c5e62] dark:text-zinc-400 mt-0.5 truncate">{{ prod.description }}</div>
+              </div>
+              <i class="pi pi-arrow-right text-[10px] text-[#5c5e62] group-hover:text-[#3e6ae1] shrink-0 transition-colors"></i>
+            </RouterLink>
           </div>
         </div>
 
@@ -280,14 +276,18 @@ const associatedInitiatives = getPillar('associadas').items
               </h3>
             </div>
             <div class="space-y-2.5">
-              <div
+              <RouterLink
                 v-for="assoc in associatedInitiatives"
                 :key="assoc.name"
-                class="px-4 py-3 rounded-lg bg-[#f8f9fb] dark:bg-[#191a1f] border border-black/[0.05] dark:border-white/10 flex items-center gap-2.5"
+                :to="`/grupo/${toSlug(assoc.name)}`"
+                class="group px-4 py-3 rounded-lg bg-[#f8f9fb] dark:bg-[#191a1f] border border-black/[0.05] dark:border-white/10 hover:border-[#3e6ae1]/40 transition-colors flex items-center justify-between gap-2.5"
               >
-                <span class="w-2 h-2 rounded-full bg-[#3e6ae1] shrink-0"></span>
-                <span class="text-xs sm:text-sm font-semibold text-[#171a20] dark:text-white">{{ assoc.name }}</span>
-              </div>
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-[#3e6ae1] shrink-0"></span>
+                  <span class="text-xs sm:text-sm font-semibold text-[#171a20] dark:text-white group-hover:text-[#3e6ae1] transition-colors truncate">{{ assoc.name }}</span>
+                </div>
+                <i class="pi pi-arrow-right text-[10px] text-[#5c5e62] group-hover:text-[#3e6ae1] shrink-0 transition-colors"></i>
+              </RouterLink>
             </div>
           </div>
 
