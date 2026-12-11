@@ -83,14 +83,11 @@ const associatedInitiatives = getPillar('associadas').items
       <div class="relative">
         <!-- 1. Holding Root Node -->
         <div class="flex justify-center">
-          <div class="w-full max-w-xl bg-gradient-to-r from-[#111927] via-[#172336] to-[#111927] text-white rounded-2xl px-8 py-6 text-center shadow-lg border border-white/10 relative">
-            <span class="inline-block px-3 py-0.5 rounded-full bg-white/10 text-[10px] font-semibold uppercase tracking-widest text-white/80 mb-2">
-              Holding Institucional
-            </span>
-            <h3 class="text-2xl sm:text-3xl font-display font-bold tracking-wide text-white">
+          <div class="w-full max-w-md bg-white dark:bg-[#141416] text-[#171a20] dark:text-white rounded-xl px-6 py-3.5 text-center shadow-sm border border-black/[0.08] dark:border-white/10 relative">
+            <h3 class="text-xl sm:text-2xl font-display font-bold tracking-wide text-[#171a20] dark:text-white">
               MUV GROUP
             </h3>
-            <p class="text-xs sm:text-sm text-white/75 mt-1">
+            <p class="text-xs text-[#5c5e62] dark:text-zinc-400 mt-0.5">
               MUV Educação &amp; Engenharia, Lda.
             </p>
           </div>
