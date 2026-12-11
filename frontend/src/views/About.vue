@@ -45,6 +45,9 @@ onMounted(() => {
       </div>
     </section>
 
+    <!-- MUV GROUP – Mapeamento das Iniciativas Empresariais -->
+    <MuvGroupSection />
+
     <!-- Institutional Identity -->
     <section class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c]">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
@@ -111,9 +114,6 @@ onMounted(() => {
         </div>
       </div>
     </section>
-
-    <!-- MUV GROUP – Mapeamento das Iniciativas Empresariais -->
-    <MuvGroupSection />
 
     <!-- Equipa & Estrutura Organizacional -->
     <section
