@@ -65,9 +65,6 @@ const associatedInitiatives = getPillar('associadas').items
     <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
       <!-- Section Heading -->
       <div class="text-center max-w-3xl mx-auto mb-12">
-        <p class="text-xs font-semibold tracking-widest uppercase text-[#3e6ae1] mb-2">
-          {{ MUV_GROUP_META.subtitle }}
-        </p>
         <h2 class="text-3xl sm:text-4xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight mb-3">
           Estrutura Organizacional &amp; Ecossistema
         </h2>
