@@ -183,14 +183,21 @@ const PILLAR_DEFAULT_BANNERS = {
   associadas: '/images/banners/engineering-banner.jpg'
 }
 
-export function getAllMuvUnits() {
+export function getAllMuvUnits(
+  pillarsSource = MUV_GROUP_PILLARS,
+  overridesMap = {},
+  workSectionsSource = WORK_PORTFOLIO_SECTIONS,
+  docsSource = PUBLIC_WORK_DOCUMENTS
+) {
   const allUnits = []
-  const allWorks = WORK_PORTFOLIO_SECTIONS.flatMap((s) => s.allItems || s.items || [])
+  const allWorks = (workSectionsSource || []).flatMap((s) => s.allItems || s.items || [])
 
-  MUV_GROUP_PILLARS.forEach((pillar) => {
-    pillar.items.forEach((item) => {
+  ;(pillarsSource || []).forEach((pillar) => {
+    ;(pillar.items || []).forEach((item) => {
       const slug = toSlug(item.name)
-      const custom = CUSTOM_UNIT_DATA[slug] || {}
+      const baseCustom = CUSTOM_UNIT_DATA[slug] || {}
+      const adminOverride = (overridesMap && overridesMap[slug]) || {}
+      const custom = { ...baseCustom, ...adminOverride }
 
       const relatedSystems = (custom.systemTitles || [])
         .map((title) => DEFAULT_MUV_SYSTEMS.find((s) => s.title === title))
@@ -201,13 +208,14 @@ export function getAllMuvUnits() {
         .filter(Boolean)
 
       const relatedDocs = (custom.docIds || [])
-        .map((id) => PUBLIC_WORK_DOCUMENTS.find((d) => d.id === id))
+        .map((id) => (docsSource || []).find((d) => d.id === id))
         .filter(Boolean)
 
       allUnits.push({
         slug,
-        name: item.name,
+        name: adminOverride.name || item.name,
         description:
+          adminOverride.description ||
           item.description ||
           `${item.name} integra o ecossistema estratégico do MUV GROUP na área de ${pillar.title}, oferecendo soluções especializadas e orientadas para resultados.`,
         pillarId: pillar.id,
@@ -215,11 +223,14 @@ export function getAllMuvUnits() {
         pillarTitle: pillar.title,
         pillarIcon: pillar.icon,
         banner: custom.banner || PILLAR_DEFAULT_BANNERS[pillar.id] || '/images/banners/tech-banner.jpg',
-        highlights: custom.highlights || [
-          `Soluções integradas em ${pillar.title}`,
-          'Equipa técnica multidisciplinar com experiência comprovada',
-          'Atendimento personalizado para empresas, instituições e projectos estratégicos'
-        ],
+        highlights:
+          Array.isArray(custom.highlights) && custom.highlights.length > 0
+            ? custom.highlights
+            : [
+                `Soluções integradas em ${pillar.title}`,
+                'Equipa técnica multidisciplinar com experiência comprovada',
+                'Atendimento personalizado para empresas, instituições e projectos estratégicos'
+              ],
         relatedSystems,
         relatedWorks,
         relatedDocs,
@@ -233,6 +244,10 @@ export function getAllMuvUnits() {
   return allUnits
 }
 
-export function findMuvUnitBySlug(slug) {
-  return getAllMuvUnits().find((u) => u.slug === slug) || null
+export function findMuvUnitBySlug(slug, pillarsSource, overridesMap, workSectionsSource, docsSource) {
+  return (
+    getAllMuvUnits(pillarsSource, overridesMap, workSectionsSource, docsSource).find(
+      (u) => u.slug === slug
+    ) || null
+  )
 }

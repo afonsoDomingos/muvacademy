@@ -1,14 +1,20 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { MUV_GROUP_META, MUV_GROUP_PILLARS } from '@/data/aboutData'
+import { MUV_GROUP_META } from '@/data/aboutData'
 import { toSlug } from '@/data/muvUnitsData'
+import { useSiteContent } from '@/composables/useSiteContent'
 
+const { muvGroupPillars, loadSiteContent } = useSiteContent()
 const showSchools = ref(false)
 
-const getPillar = (id) => MUV_GROUP_PILLARS.find((p) => p.id === id) || { items: [] }
+onMounted(() => {
+  loadSiteContent()
+})
 
-const strategicDivisions = [
+const getPillar = (id) => muvGroupPillars.value.find((p) => p.id === id) || { items: [] }
+
+const strategicDivisions = computed(() => [
   {
     id: 'tecnologia',
     label: 'MUV TECHNOLOGY',
@@ -17,7 +23,7 @@ const strategicDivisions = [
     headerClass: 'from-[#1e4e8c] to-[#2563eb]',
     accentText: 'text-[#2563eb] dark:text-[#60a5fa]',
     accentDot: 'bg-[#2563eb]',
-    items: getPillar('tecnologia').items
+    items: getPillar('tecnologia').items || []
   },
   {
     id: 'engenharia',
@@ -27,7 +33,7 @@ const strategicDivisions = [
     headerClass: 'from-[#8c6a2b] to-[#b4832c]',
     accentText: 'text-[#9c7225] dark:text-[#fbbf24]',
     accentDot: 'bg-[#b4832c]',
-    items: getPillar('engenharia').items
+    items: getPillar('engenharia').items || []
   },
   {
     id: 'financas',
@@ -37,7 +43,7 @@ const strategicDivisions = [
     headerClass: 'from-[#185c49] to-[#10b981]',
     accentText: 'text-[#185c49] dark:text-[#34d399]',
     accentDot: 'bg-[#10b981]',
-    items: getPillar('financas').items
+    items: getPillar('financas').items || []
   },
   {
     id: 'inovacao',
@@ -47,14 +53,14 @@ const strategicDivisions = [
     headerClass: 'from-[#753c4a] to-[#a84a60]',
     accentText: 'text-[#8c4355] dark:text-[#fb7185]',
     accentDot: 'bg-[#a84a60]',
-    items: getPillar('inovacao').items
+    items: getPillar('inovacao').items || []
   }
-]
+])
 
-const educationItems = getPillar('educacao').items
-const specializedSchools = getPillar('escolas').items
-const commercialProducts = getPillar('produtos').items
-const associatedInitiatives = getPillar('associadas').items
+const educationItems = computed(() => getPillar('educacao').items || [])
+const specializedSchools = computed(() => getPillar('escolas').items || [])
+const commercialProducts = computed(() => getPillar('produtos').items || [])
+const associatedInitiatives = computed(() => getPillar('associadas').items || [])
 </script>
 
 <template>

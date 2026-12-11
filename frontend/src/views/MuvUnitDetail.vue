@@ -2,9 +2,18 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { findMuvUnitBySlug, getAllMuvUnits } from '@/data/muvUnitsData'
+import { useSiteContent } from '@/composables/useSiteContent'
 import Dialog from 'primevue/dialog'
 
 const route = useRoute()
+const {
+  muvGroupPillars,
+  muvUnitsOverrides,
+  workPortfolioSections,
+  publicWorkDocuments,
+  loadSiteContent
+} = useSiteContent()
+
 const showImageModal = ref(false)
 const selectedImageItem = ref(null)
 
@@ -14,18 +23,32 @@ const openImageModal = (work) => {
   showImageModal.value = true
 }
 
-const unit = computed(() => findMuvUnitBySlug(route.params.slug))
+const unit = computed(() =>
+  findMuvUnitBySlug(
+    route.params.slug,
+    muvGroupPillars.value,
+    muvUnitsOverrides.value,
+    workPortfolioSections.value,
+    publicWorkDocuments.value
+  )
+)
 
 const siblingUnits = computed(() => {
   if (!unit.value) return []
-  return getAllMuvUnits().filter(
-    (u) => u.pillarId === unit.value.pillarId && u.slug !== unit.value.slug
-  )
+  return getAllMuvUnits(
+    muvGroupPillars.value,
+    muvUnitsOverrides.value,
+    workPortfolioSections.value,
+    publicWorkDocuments.value
+  ).filter((u) => u.pillarId === unit.value.pillarId && u.slug !== unit.value.slug)
 })
 
 const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
-onMounted(scrollToTop)
+onMounted(() => {
+  scrollToTop()
+  loadSiteContent()
+})
 watch(() => route.params.slug, scrollToTop)
 </script>
 

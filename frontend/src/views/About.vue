@@ -1,13 +1,14 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { TEAM_DEPARTMENTS, PARTNERS_GROUPS } from '@/data/aboutData'
 import MuvGroupSection from '@/components/about/MuvGroupSection.vue'
+import { useSiteContent } from '@/composables/useSiteContent'
 
+const { teamDepartments, partnersGroups, loadSiteContent } = useSiteContent()
 const activeDepartment = ref('all')
 
 const filteredDepartments = computed(() => {
-  if (activeDepartment.value === 'all') return TEAM_DEPARTMENTS
-  return TEAM_DEPARTMENTS.filter((dept) => dept.id === activeDepartment.value)
+  if (activeDepartment.value === 'all') return teamDepartments.value
+  return teamDepartments.value.filter((dept) => dept.id === activeDepartment.value)
 })
 
 const getInitials = (name = '') => {
@@ -19,6 +20,7 @@ const getInitials = (name = '') => {
 
 onMounted(() => {
   window.scrollTo(0, 0)
+  loadSiteContent()
 })
 </script>
 
@@ -150,7 +152,7 @@ onMounted(() => {
               Todos os Departamentos
             </button>
             <button
-              v-for="dept in TEAM_DEPARTMENTS"
+              v-for="dept in teamDepartments"
               :key="dept.id"
               type="button"
               @click="activeDepartment = dept.id"
@@ -273,7 +275,7 @@ onMounted(() => {
 
         <div class="grid lg:grid-cols-2 gap-8">
           <div
-            v-for="group in PARTNERS_GROUPS"
+            v-for="group in partnersGroups"
             :key="group.id"
             class="bg-[#f4f4f4] dark:bg-[#141416] rounded-2xl p-6 sm:p-8 border border-black/[0.06] dark:border-white/10 flex flex-col"
           >

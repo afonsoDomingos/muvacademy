@@ -11,6 +11,7 @@ import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
 import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeThumbnailUrl } from '@/utils/youtube'
 import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
+import AdminCmsManager from '@/components/admin/AdminCmsManager.vue'
 
 const contentStore = useContentStore()
 const toast = useToast()
@@ -1553,6 +1554,9 @@ onMounted(loadData)
         </div>
       </div>
     </section>
+
+    <!-- Gestão Completa de Conteúdo (Equipa, Parceiros, MUV GROUP & Trabalhos) -->
+    <AdminCmsManager />
 
     <!-- Portfolio Section -->
     <section class="mt-16">

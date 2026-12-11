@@ -2,8 +2,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { contentService } from '@/services/content.service'
 import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
-import { WORK_PORTFOLIO_SECTIONS, PUBLIC_WORK_DOCUMENTS } from '@/data/portfolioWorkData'
+import { useSiteContent } from '@/composables/useSiteContent'
 import Dialog from 'primevue/dialog'
+
+const { workPortfolioSections: cmsWorkSections, publicWorkDocuments, loadSiteContent } = useSiteContent()
 
 const activeCategory = ref('all')
 const projects = ref([])
@@ -20,13 +22,13 @@ const selectedPdf = ref(null)
 
 const docCategories = computed(() => {
   const cats = new Set(['Todos'])
-  PUBLIC_WORK_DOCUMENTS.forEach(doc => cats.add(doc.category))
+  publicWorkDocuments.value.forEach(doc => cats.add(doc.category))
   return Array.from(cats)
 })
 
 const filteredDocuments = computed(() => {
-  if (activeDocCategory.value === 'Todos') return PUBLIC_WORK_DOCUMENTS
-  return PUBLIC_WORK_DOCUMENTS.filter(doc => doc.category === activeDocCategory.value)
+  if (activeDocCategory.value === 'Todos') return publicWorkDocuments.value
+  return publicWorkDocuments.value.filter(doc => doc.category === activeDocCategory.value)
 })
 
 const openPdfPreview = (doc) => {
@@ -72,6 +74,7 @@ const fetchData = async () => {
 
 onMounted(() => {
   fetchData()
+  loadSiteContent()
 })
 
 const combinedItems = computed(() => {
@@ -128,7 +131,7 @@ const filteredProjects = computed(() => {
 })
 
 const workPortfolioSections = computed(() => {
-  return WORK_PORTFOLIO_SECTIONS.map(section => {
+  return cmsWorkSections.value.map(section => {
     const matchingCategories = section.id === 'consultorias'
       ? ['consultorias', 'consultoria']
       : ['fornecimento']
