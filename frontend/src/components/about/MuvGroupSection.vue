@@ -299,11 +299,6 @@ const associatedInitiatives = getPillar('associadas').items
           </p>
         </div>
       </div>
-
-      <!-- Nota Institucional -->
-      <p class="mt-6 text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed bg-white dark:bg-[#141416] p-4 rounded-xl border border-black/[0.06] dark:border-white/10">
-        {{ MUV_GROUP_META.note }}
-      </p>
     </div>
   </section>
 </template>
