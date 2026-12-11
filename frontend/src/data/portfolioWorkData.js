@@ -66,70 +66,70 @@ export const WORK_PORTFOLIO_SECTIONS = [
 export const PUBLIC_WORK_DOCUMENTS = [
   {
     id: 'gte-carta-abonatoria',
-    title: 'Carta Abonatória — Globaltec (GTE)',
+    title: 'Carta Abonatória - Globaltec (GTE)',
     category: 'Cartas Abonatórias',
     description: 'Declaração abonatória emitida pela Globaltec referente aos serviços de consultoria e engenharia prestados.',
     url: '/docs/trabalhos-realizados/202411-gte-carta-abonatoria.pdf'
   },
   {
     id: 'carta-abonatoria-muv',
-    title: 'Carta Abonatória — MUV',
+    title: 'Carta Abonatória - MUV',
     category: 'Cartas Abonatórias',
     description: 'Carta abonatória institucional comprovando a qualidade e cumprimento dos trabalhos realizados pela MUV.',
     url: '/docs/trabalhos-realizados/carta-abonatoria-muv.pdf'
   },
   {
     id: 'carta-abonatoria-muvneza',
-    title: 'Carta Abonatória — MUV / NEZA',
+    title: 'Carta Abonatória - MUV / NEZA',
     category: 'Cartas Abonatórias',
     description: 'Carta abonatória referente a projectos realizados em parceria MUV e NEZA.',
     url: '/docs/trabalhos-realizados/carta-abonatoria-muvneza.pdf'
   },
   {
     id: 'neza-carta-abonatoria',
-    title: 'Carta Abonatória — NEZA',
+    title: 'Carta Abonatória - NEZA',
     category: 'Cartas Abonatórias',
     description: 'Documento de reconhecimento técnico e satisfação de cliente referente aos serviços prestados.',
     url: '/docs/trabalhos-realizados/neza-carta-abonatoria.pdf'
   },
   {
     id: 'consultoria-megaza-chire',
-    title: 'Consultoria: Avaliação Técnica e Visita ao Local — Micro-redes Solares de Megaza e Chire',
+    title: 'Consultoria: Avaliação Técnica e Visita ao Local - Micro-redes Solares de Megaza e Chire',
     category: 'Relatórios & Consultorias',
     description: 'Relatório de avaliação técnica e visita de campo para projectos de micro-redes solares em sistemas isolados.',
     url: '/docs/trabalhos-realizados/consultoria-megaza-chire-avaliacao.pdf'
   },
   {
     id: 'megaza-chire-site-visit',
-    title: 'Megaza & Chire Off-grid Project — Site Visit Final Report',
+    title: 'Megaza & Chire Off-grid Project - Site Visit Final Report',
     category: 'Relatórios & Consultorias',
     description: 'Relatório final de visita ao local do projecto off-grid de Megaza e Chire (Zambézia).',
     url: '/docs/trabalhos-realizados/megaza-chire-site-visit-report.pdf'
   },
   {
     id: 'solar-12kw',
-    title: 'Trabalho Similar — Energia Solar 12 kW',
+    title: 'Trabalho Similar - Energia Solar 12 kW',
     category: 'Projectos Solares',
     description: 'Documentação de referência de sistema de energia solar fotovoltaica de 12 kW.',
     url: '/docs/trabalhos-realizados/trabalho-energia-solar-12kw.pdf'
   },
   {
     id: 'solar-6-5kw-nampula',
-    title: 'Trabalho Similar — Energia Solar 6.5 kW (Nampula)',
+    title: 'Trabalho Similar - Energia Solar 6.5 kW (Nampula)',
     category: 'Projectos Solares',
     description: 'Documentação técnica de sistema de energia solar de 6.5 kW implementado em Nampula.',
     url: '/docs/trabalhos-realizados/trabalho-energia-solar-6-5kw-nampula.pdf'
   },
   {
     id: 'solar-6-5kw',
-    title: 'Trabalho Similar — Energia Solar 6.5 kW',
+    title: 'Trabalho Similar - Energia Solar 6.5 kW',
     category: 'Projectos Solares',
     description: 'Documentação de referência de projecto de energia solar fotovoltaica de 6.5 kW.',
     url: '/docs/trabalhos-realizados/trabalho-energia-solar-6-5kw.pdf'
   },
   {
     id: 'checklist-importacao-solutions',
-    title: 'Checklist de Importação — Solutions Importadora',
+    title: 'Checklist de Importação - Solutions Importadora',
     category: 'Documentos & Guias',
     description: 'Guia e checklist técnico de processos de importação e logística.',
     url: '/docs/trabalhos-realizados/checklist-importacao-solutions-importadora.pdf'

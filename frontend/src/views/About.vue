@@ -59,7 +59,7 @@ onMounted(() => {
               Formação de excelência e soluções tecnológicas práticas
             </h2>
             <p class="text-[#393c41] dark:text-zinc-300 text-base leading-relaxed">
-              Acreditamos que educação e tecnologia são os motores do progresso — por isso, unimos capacitação técnica e consultoria em engenharia para preparar profissionais e empresas para os desafios do futuro.
+              Acreditamos que educação e tecnologia são os motores do progresso - por isso, unimos capacitação técnica e consultoria em engenharia para preparar profissionais e empresas para os desafios do futuro.
             </p>
           </div>
           <div class="relative rounded-xl overflow-hidden aspect-video border border-black/[0.06] dark:border-white/10 shadow-sm">

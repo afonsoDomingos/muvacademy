@@ -386,7 +386,7 @@ const saveWorksAndDocs = async () => {
     <div v-if="activeTab === 'muvgroup'" class="glass-card p-6 border-l-4 border-indigo-500 space-y-6">
       <div class="flex flex-wrap justify-between items-center gap-3 pb-4 border-b border-slate-200 dark:border-white/10">
         <div>
-          <h3 class="text-lg font-bold text-slate-900 dark:text-white">MUV GROUP — Divisões, Unidades &amp; Páginas</h3>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">MUV GROUP - Divisões, Unidades &amp; Páginas</h3>
           <p class="text-xs text-slate-500">Clique em "Editar Página" numa unidade para personalizar o banner, descrição e destaques.</p>
         </div>
         <button type="button" @click="saveMuvGroup" :disabled="saving" class="btn btn-primary !py-2 !px-5 text-xs">
