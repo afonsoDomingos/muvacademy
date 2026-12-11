@@ -8,6 +8,7 @@ import afonsoImg from '@/assets/team/afonso.jpg'
 import gilImg from '@/assets/team/gil.jpg'
 import antonioImg from '@/assets/team/antonio.jpg'
 import ServiceRequestModal from '@/components/services/ServiceRequestModal.vue'
+import MuvGroupSection from '@/components/about/MuvGroupSection.vue'
 import api from '@/services/api'
 import Dialog from 'primevue/dialog'
 import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeEmbedUrl } from '@/utils/youtube'
@@ -1068,6 +1069,9 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
         </div>
       </div>
     </section>
+
+    <!-- 7B. MUV GROUP – Mapeamento das Iniciativas Empresariais -->
+    <MuvGroupSection />
 
     <!-- 8. PARTNERS INFINITE SCROLL -->
     <section v-if="partners.length > 0" class="py-12 border-b border-black/[0.06] dark:border-white/10 bg-white dark:bg-[#0a0a0c] relative overflow-hidden">
