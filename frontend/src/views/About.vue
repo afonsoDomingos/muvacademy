@@ -1,8 +1,14 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { TEAM_DEPARTMENTS, PARTNERS_GROUPS } from '@/data/aboutData'
+import { TEAM_DEPARTMENTS, PARTNERS_GROUPS, MUV_GROUP_META, MUV_GROUP_PILLARS } from '@/data/aboutData'
 
 const activeDepartment = ref('all')
+const activePillar = ref('all')
+
+const filteredPillars = computed(() => {
+  if (activePillar.value === 'all') return MUV_GROUP_PILLARS
+  return MUV_GROUP_PILLARS.filter((pillar) => pillar.id === activePillar.value)
+})
 
 const filteredDepartments = computed(() => {
   if (activeDepartment.value === 'all') return TEAM_DEPARTMENTS
@@ -108,6 +114,107 @@ onMounted(() => {
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- MUV GROUP – Mapeamento das Iniciativas Empresariais -->
+    <section
+      id="muv-group"
+      class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c] border-t border-black/[0.06] dark:border-white/10"
+    >
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl">
+            <p class="text-xs font-semibold tracking-widest uppercase text-[#3e6ae1] mb-2">
+              {{ MUV_GROUP_META.subtitle }}
+            </p>
+            <h2 class="text-3xl sm:text-4xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight mb-3">
+              {{ MUV_GROUP_META.title }}
+            </h2>
+            <p class="text-[#5c5e62] dark:text-zinc-400 text-sm sm:text-base leading-relaxed">
+              {{ MUV_GROUP_META.tagline }}
+            </p>
+          </div>
+
+          <!-- Pillar Filter Pills -->
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              @click="activePillar = 'all'"
+              class="px-3.5 py-2 rounded-[4px] text-xs font-medium transition-colors border"
+              :class="[
+                activePillar === 'all'
+                  ? 'bg-[#171a20] dark:bg-white text-white dark:text-[#171a20] border-transparent'
+                  : 'bg-[#f4f4f4] dark:bg-[#141416] text-[#393c41] dark:text-zinc-300 border-black/[0.08] dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10'
+              ]"
+            >
+              Todas as Áreas
+            </button>
+            <button
+              v-for="pillar in MUV_GROUP_PILLARS"
+              :key="pillar.id"
+              type="button"
+              @click="activePillar = pillar.id"
+              class="px-3.5 py-2 rounded-[4px] text-xs font-medium transition-colors border"
+              :class="[
+                activePillar === pillar.id
+                  ? 'bg-[#171a20] dark:bg-white text-white dark:text-[#171a20] border-transparent'
+                  : 'bg-[#f4f4f4] dark:bg-[#141416] text-[#393c41] dark:text-zinc-300 border-black/[0.08] dark:border-white/10 hover:bg-black/[0.04] dark:hover:bg-white/10'
+              ]"
+            >
+              {{ pillar.number }}. {{ pillar.title }}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div
+            v-for="pillar in filteredPillars"
+            :key="pillar.id"
+            class="bg-[#f4f4f4] dark:bg-[#141416] rounded-2xl p-6 sm:p-8 border border-black/[0.06] dark:border-white/10 flex flex-col"
+          >
+            <div class="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-black/[0.06] dark:border-white/10">
+              <div class="flex items-start gap-4">
+                <div class="w-11 h-11 rounded-lg bg-white dark:bg-[#191a1f] border border-black/[0.06] dark:border-white/10 text-[#3e6ae1] flex items-center justify-center shrink-0">
+                  <i :class="pillar.icon" class="text-lg"></i>
+                </div>
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-widest text-[#3e6ae1]">
+                    {{ pillar.number }}
+                  </span>
+                  <h3 class="text-lg sm:text-xl font-display font-semibold text-[#171a20] dark:text-white tracking-tight">
+                    {{ pillar.title }}
+                  </h3>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-white dark:bg-white/5 border border-black/[0.06] dark:border-white/10 text-[11px] font-semibold text-[#5c5e62] dark:text-zinc-300 shrink-0">
+                {{ pillar.items.length }}
+              </span>
+            </div>
+
+            <div class="space-y-3 flex-grow">
+              <div
+                v-for="item in pillar.items"
+                :key="item.name"
+                class="bg-white dark:bg-[#191a1f] rounded-xl p-4 border border-black/[0.06] dark:border-white/10 hover:border-[#3e6ae1]/35 transition-colors"
+              >
+                <h4 class="text-sm font-semibold text-[#171a20] dark:text-white">
+                  {{ item.name }}
+                </h4>
+                <p
+                  v-if="item.description"
+                  class="text-xs text-[#5c5e62] dark:text-zinc-400 mt-1 leading-relaxed"
+                >
+                  {{ item.description }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-8 text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed bg-[#f4f4f4] dark:bg-[#141416] p-4 rounded-xl border border-black/[0.06] dark:border-white/10">
+          {{ MUV_GROUP_META.note }}
+        </p>
       </div>
     </section>
 
