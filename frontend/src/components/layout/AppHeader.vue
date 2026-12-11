@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
 import { useNotificationStore } from '@/stores/notification'
-import logoImg from '@/assets/logo.png'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -81,9 +80,8 @@ onUnmounted(() => {
     <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
       <div class="flex items-center justify-between h-14">
         <!-- Brand Wordmark (Tesla-inspired spacing) -->
-        <RouterLink to="/" class="flex items-center gap-2.5 group shrink-0" @click="closeMenus">
-          <img :src="logoImg" alt="MUV Academy" class="h-7 w-auto transition-transform duration-200 group-hover:scale-105" />
-          <span class="text-[15px] font-display font-bold tracking-[0.22em] uppercase text-[#171a20] dark:text-white">
+        <RouterLink to="/" class="flex items-center group shrink-0" @click="closeMenus">
+          <span class="text-[15px] font-display font-bold tracking-[0.22em] uppercase text-[#171a20] dark:text-white transition-opacity group-hover:opacity-80">
             MUV GROUP
           </span>
         </RouterLink>
