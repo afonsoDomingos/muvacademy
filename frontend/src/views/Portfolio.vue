@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { contentService } from '@/services/content.service'
 import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
-import { WORK_PORTFOLIO_SECTIONS } from '@/data/portfolioWorkData'
+import { WORK_PORTFOLIO_SECTIONS, PUBLIC_WORK_DOCUMENTS } from '@/data/portfolioWorkData'
 import Dialog from 'primevue/dialog'
 
 const activeCategory = ref('all')
@@ -14,6 +14,25 @@ const showProjectDetail = ref(false)
 const selectedProject = ref(null)
 const activeThumbIndex = ref(0)
 const dbCategories = ref([])
+const activeDocCategory = ref('Todos')
+const showPdfModal = ref(false)
+const selectedPdf = ref(null)
+
+const docCategories = computed(() => {
+  const cats = new Set(['Todos'])
+  PUBLIC_WORK_DOCUMENTS.forEach(doc => cats.add(doc.category))
+  return Array.from(cats)
+})
+
+const filteredDocuments = computed(() => {
+  if (activeDocCategory.value === 'Todos') return PUBLIC_WORK_DOCUMENTS
+  return PUBLIC_WORK_DOCUMENTS.filter(doc => doc.category === activeDocCategory.value)
+})
+
+const openPdfPreview = (doc) => {
+  selectedPdf.value = doc
+  showPdfModal.value = true
+}
 
 const fetchData = async () => {
   try {
@@ -337,6 +356,92 @@ const onImageError = (event, idx = 0) => {
           </div>
         </div>
       </div>
+
+      <!-- Documentação Pública: Cartas Abonatórias & Relatórios -->
+      <div class="mt-10 bg-[#f4f4f4] dark:bg-[#141416] rounded-xl p-6 sm:p-8 border border-black/[0.06] dark:border-white/10">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 mb-6 border-b border-black/[0.06] dark:border-white/10">
+          <div>
+            <p class="text-xs font-semibold tracking-widest uppercase text-[#3e6ae1] mb-1">
+              Transparência &amp; Comprovativos
+            </p>
+            <h3 class="text-xl sm:text-2xl font-display font-semibold text-[#171a20] dark:text-white">
+              Cartas Abonatórias &amp; Relatórios Públicos (PDF)
+            </h3>
+            <p class="text-xs sm:text-sm text-[#5c5e62] dark:text-zinc-400 mt-1">
+              Consulte e descarregue cartas abonatórias, relatórios técnicos de campo e registos de projectos realizados.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="cat in docCategories"
+              :key="cat"
+              type="button"
+              @click="activeDocCategory = cat"
+              class="px-3 py-1.5 rounded-[4px] text-xs font-medium transition-colors border"
+              :class="[
+                activeDocCategory === cat
+                  ? 'bg-[#171a20] dark:bg-white text-white dark:text-[#171a20] border-transparent'
+                  : 'bg-white dark:bg-[#191a1f] text-[#393c41] dark:text-zinc-300 border-black/[0.08] dark:border-white/10 hover:bg-black/[0.04]'
+              ]"
+            >
+              {{ cat }}
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            v-for="doc in filteredDocuments"
+            :key="doc.id"
+            class="bg-white dark:bg-[#191a1f] rounded-xl p-5 border border-black/[0.06] dark:border-white/10 hover:border-[#3e6ae1]/35 hover:shadow-md transition-all flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                  <i class="pi pi-file-pdf text-lg"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-[4px] bg-[#f4f4f4] dark:bg-white/5 border border-black/[0.06] dark:border-white/10 text-[10px] font-semibold uppercase tracking-wider text-[#5c5e62] dark:text-zinc-300">
+                  {{ doc.category }}
+                </span>
+              </div>
+              <h4 class="text-sm font-semibold text-[#171a20] dark:text-white leading-snug mb-1.5">
+                {{ doc.title }}
+              </h4>
+              <p class="text-xs text-[#5c5e62] dark:text-zinc-400 leading-relaxed mb-4">
+                {{ doc.description }}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-3 border-t border-black/[0.06] dark:border-white/10">
+              <button
+                type="button"
+                @click="openPdfPreview(doc)"
+                class="flex-1 px-3 py-2 rounded-[4px] bg-[#3e6ae1] hover:bg-[#3457b1] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <i class="pi pi-eye text-xs"></i> Visualizar
+              </button>
+              <a
+                :href="doc.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-2 rounded-[4px] bg-[#f4f4f4] dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-[#171a20] dark:text-white text-xs font-medium border border-black/[0.08] dark:border-white/10 inline-flex items-center justify-center transition-colors"
+                title="Abrir PDF em nova aba"
+              >
+                <i class="pi pi-external-link text-xs"></i>
+              </a>
+              <a
+                :href="doc.url"
+                download
+                class="px-3 py-2 rounded-[4px] bg-[#f4f4f4] dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-[#171a20] dark:text-white text-xs font-medium border border-black/[0.08] dark:border-white/10 inline-flex items-center justify-center transition-colors"
+                title="Descarregar PDF"
+              >
+                <i class="pi pi-download text-xs"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Filters Section -->
@@ -543,6 +648,48 @@ const onImageError = (event, idx = 0) => {
             >
               Fechar
             </button>
+          </div>
+        </div>
+      </div>
+    </Dialog>
+
+    <!-- PDF Viewer Dialog -->
+    <Dialog
+      v-model:visible="showPdfModal"
+      modal
+      dismissableMask
+      :header="selectedPdf?.title"
+      class="w-full max-w-5xl bg-white dark:bg-[#141416] overflow-hidden p-0"
+      contentClass="!p-0 overflow-hidden"
+    >
+      <div v-if="selectedPdf" class="flex flex-col bg-white dark:bg-[#141416]">
+        <div class="h-[72vh] w-full bg-[#f4f4f4] dark:bg-black/40">
+          <iframe
+            :src="selectedPdf.url"
+            class="w-full h-full border-0"
+            :title="selectedPdf.title"
+          ></iframe>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 border-t border-black/[0.06] dark:border-white/10">
+          <span class="text-xs text-[#5c5e62] dark:text-zinc-400">
+            {{ selectedPdf.category }}
+          </span>
+          <div class="flex items-center gap-2">
+            <a
+              :href="selectedPdf.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary text-xs !py-2 !px-4 inline-flex items-center gap-1.5"
+            >
+              <i class="pi pi-external-link text-xs"></i> Abrir em nova aba
+            </a>
+            <a
+              :href="selectedPdf.url"
+              download
+              class="btn btn-primary text-xs !py-2 !px-4 inline-flex items-center gap-1.5"
+            >
+              <i class="pi pi-download text-xs"></i> Descarregar PDF
+            </a>
           </div>
         </div>
       </div>
