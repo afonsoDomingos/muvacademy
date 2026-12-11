@@ -61,7 +61,7 @@ export const DEFAULT_MUV_SYSTEMS = [
     description:
       'Plataforma destinada ao planeamento, organização e acompanhamento de actividades de manutenção, contribuindo para uma gestão operacional mais eficiente.',
     link: 'https://planeador-de-manuntencao.vercel.app/',
-    image: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
+    image: '/images/banners/engineering-banner.jpg',
     tags: ['Manutenção', 'Operações', 'Engenharia'],
     active: true
   },
