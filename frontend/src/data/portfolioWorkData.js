@@ -15,6 +15,24 @@ export const WORK_PORTFOLIO_SECTIONS = [
     icon: 'pi pi-briefcase',
     items: [
       {
+        title: 'Avaliação Técnica e Visita ao Local para Projetos de Micro-redes Solares em Sistemas Isolados em Megaza e Chire',
+        client: 'Cliente: Globaltec (Representante: José Maria Peleja)',
+        category: 'Consultorias',
+        description: 'Avaliação técnica preliminar e visita de campo para a implementação de micro-redes solares fotovoltaicas em sistemas isolados nos postos administrativos de Megaza e Chire, distrito de Morrumbala, província da Zambézia, abrangendo caracterização institucional, socioeconómica e geográfica, recurso solar, estimativa da procura energética, configurações técnicas e estimativa de custos.',
+        image: '/images/portfolio/globaltec-megaza-chire-avaliacao.jpg',
+        link: 'https://globaltecingenieria.com',
+        tags: ['Globaltec', 'Micro-redes Solares', 'Zambézia']
+      },
+      {
+        title: 'Modelo de Financiamento & Negócio para os Projectos das centrais solares de MEGAZA e CHIRE',
+        client: 'Cliente: Globaltec (Representante: José Maria Peleja)',
+        category: 'Consultorias',
+        description: 'Estudo técnico-económico e institucional que definiu o modelo de financiamento e de negócio para a implementação de centrais solares em sistemas isolados em Megaza (1 MW) e Chire (2 MW), província da Zambézia, incluindo estruturação em project finance, estimativas de investimento e alinhamento com o quadro legal moçambicano para mini-redes e parcerias público-privadas.',
+        image: '/images/portfolio/globaltec-megaza-chire-financiamento.jpg',
+        link: 'https://globaltecingenieria.com',
+        tags: ['Globaltec', 'Project Finance', 'Centrais Solares']
+      },
+      {
         title: 'Inspecção Técnica e Diagnóstico de Quadros Eléctricos',
         client: 'Engenharia & Consultoria Eléctrica',
         category: 'Consultorias',
