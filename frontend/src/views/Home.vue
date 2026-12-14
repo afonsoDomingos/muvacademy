@@ -464,6 +464,13 @@ const openWorkshopImage = (workshop) => {
   showWorkshopImageModal.value = true
 }
 
+const isWorkshopPast = (workshop) => {
+  if (!workshop?.date) return false
+  const eventTime = new Date(workshop.date).getTime()
+  if (Number.isNaN(eventTime)) return false
+  return eventTime < Date.now()
+}
+
 const showGalleryModal = ref(false)
 const selectedGalleryPhoto = ref(null)
 
@@ -1012,15 +1019,39 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
             class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.05] dark:border-white/10 flex flex-col group"
           >
             <div @click="openWorkshopImage(workshop)" class="cursor-pointer relative aspect-square w-full overflow-hidden bg-white dark:bg-black/30 flex items-center justify-center p-2">
-              <img :src="workshop.image" class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+              <img
+                :src="workshop.image"
+                class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                :class="{ 'opacity-80 grayscale-[20%] group-hover:opacity-100 group-hover:grayscale-0': isWorkshopPast(workshop) }"
+                loading="lazy"
+              />
+              <span
+                class="absolute top-3 right-3 px-2.5 py-1 rounded-[4px] text-[10px] font-semibold uppercase tracking-wider shadow-sm"
+                :class="isWorkshopPast(workshop)
+                  ? 'bg-[#171a20]/85 text-white'
+                  : 'bg-[#3e6ae1] text-white'"
+              >
+                {{ isWorkshopPast(workshop) ? 'Realizado' : 'Em breve' }}
+              </span>
               <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
                 <i class="pi pi-search-plus text-3xl text-white"></i>
               </div>
             </div>
             <div class="p-6 flex-1 flex flex-col">
-              <span class="self-start text-[11px] font-semibold uppercase tracking-wider text-[#3e6ae1] mb-2">
-                {{ new Date(workshop.date).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) }}
-              </span>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span
+                  class="text-[11px] font-semibold uppercase tracking-wider"
+                  :class="isWorkshopPast(workshop) ? 'text-[#5c5e62] dark:text-zinc-500' : 'text-[#3e6ae1]'"
+                >
+                  {{ new Date(workshop.date).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) }}
+                </span>
+                <span
+                  v-if="isWorkshopPast(workshop)"
+                  class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-black/[0.06] dark:bg-white/10 text-[#5c5e62] dark:text-zinc-400"
+                >
+                  Realizado
+                </span>
+              </div>
               <h3 class="text-lg font-semibold text-[#171a20] dark:text-white mb-2">{{ workshop.title[locale] }}</h3>
               <p class="text-[#5c5e62] dark:text-zinc-400 text-sm leading-relaxed mb-6 line-clamp-2">{{ workshop.description[locale] }}</p>
 
@@ -1029,7 +1060,14 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
                   <i class="pi pi-map-marker text-[11px]"></i>
                   <span>{{ workshop.location[locale] }}</span>
                 </div>
+                <span
+                  v-if="isWorkshopPast(workshop)"
+                  class="px-4 py-1.5 rounded-[4px] bg-black/[0.08] dark:bg-white/10 text-[#5c5e62] dark:text-zinc-400 text-xs font-medium cursor-default"
+                >
+                  Realizado
+                </span>
                 <a
+                  v-else
                   :href="workshop.link"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1400,7 +1438,13 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
             <p class="text-zinc-400 text-xs mb-2">{{ selectedWorkshopImage.location?.[locale] }} &nbsp;|&nbsp; {{ new Date(selectedWorkshopImage.date).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
             <p v-if="selectedWorkshopImage.description?.[locale]" class="text-zinc-300 text-xs leading-relaxed">{{ selectedWorkshopImage.description[locale] }}</p>
           </div>
-          <a :href="selectedWorkshopImage.link" target="_blank" rel="noopener noreferrer" class="btn btn-primary whitespace-nowrap shrink-0">
+          <span
+            v-if="isWorkshopPast(selectedWorkshopImage)"
+            class="px-5 py-2.5 rounded-[4px] bg-white/10 text-zinc-300 text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0"
+          >
+            Evento Realizado
+          </span>
+          <a v-else :href="selectedWorkshopImage.link" target="_blank" rel="noopener noreferrer" class="btn btn-primary whitespace-nowrap shrink-0">
             Inscrever-se Agora <i class="pi pi-arrow-up-right text-xs"></i>
           </a>
         </div>

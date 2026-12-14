@@ -26,11 +26,12 @@ let rotateTimer = null
 const activeEvents = computed(() => {
   const list = (props.events || []).filter(e => e && e.isActive !== false && e.title)
   const now = Date.now()
-  const upcoming = list.filter(e => {
-    const t = new Date(e.date).getTime()
-    return !Number.isNaN(t) && t >= now - 24 * 60 * 60 * 1000
-  })
-  return (upcoming.length > 0 ? upcoming : list).sort((a, b) => new Date(a.date) - new Date(b.date))
+  return list
+    .filter(e => {
+      const t = new Date(e.date).getTime()
+      return !Number.isNaN(t) && t >= now
+    })
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
 })
 
 const currentEvent = computed(() => {
