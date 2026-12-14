@@ -81,10 +81,32 @@ function optimizeBannerImage(url) {
   return resolved
 }
 
+const DEFAULT_WORKSHOPS = [
+  {
+    _id: 'workshop-data-science-ai-2026',
+    title: {
+      pt: 'WORKSHOP: Data Science, AI & Business Analytics',
+      en: 'WORKSHOP: Data Science, AI & Business Analytics'
+    },
+    description: {
+      pt: 'A MUV Educação & Engenharia convida-o a participar num workshop dedicado à Ciência de Dados, Inteligência Artificial e Business Analytics. Descubra como estas tecnologias estão a transformar empresas, indústrias e mercados, impulsionando a análise de dados, a inovação e a tomada de decisões estratégicas. Palestrante: Gil Vilanculos. Temas: Ciência de Dados e Estatística Aplicada, Machine Learning e Deep Learning, Séries Temporais e Modelos de Previsão, entre outros. Horário: 18h00 às 19h30. Inscrições gratuitas. Informações: +258 84 958 8704 / +258 87 810 0981.',
+      en: 'MUV Educação & Engenharia invites you to a workshop dedicated to Data Science, Artificial Intelligence and Business Analytics. Discover how these technologies are transforming companies, industries and markets, driving data analysis, innovation and strategic decision-making. Speaker: Gil Vilanculos. Topics: Data Science & Applied Statistics, Machine Learning & Deep Learning, Time Series & Forecasting Models, among others. Time: 18:00 to 19:30. Free registration. Info: +258 84 958 8704 / +258 87 810 0981.'
+    },
+    date: '2026-12-22T18:00:00+02:00',
+    location: {
+      pt: 'On-line | 18h00 - 19h30 | Gratuito',
+      en: 'Online | 18:00 - 19:30 | Free'
+    },
+    image: '/images/workshops/workshop-data-science-ai.jpg',
+    link: 'https://forms.gle/7rTwfJStbWkhczYT6',
+    isActive: true
+  }
+]
+
 const featuredCourses = ref([])
 const banners = ref(getInitialBanners())
 const services = ref([])
-const workshops = ref([])
+const workshops = ref(DEFAULT_WORKSHOPS)
 const partners = ref([])
 const galleryPhotos = ref([])
 const youtubeShorts = ref([])
@@ -356,7 +378,13 @@ onMounted(async () => {
     ])
 
     featuredCourses.value = coursesData || []
-    workshops.value = workshopsRes.data?.data?.workshops || []
+    const apiWorkshops = workshopsRes.data?.data?.workshops || []
+    const existingLinks = new Set(apiWorkshops.map(w => w.link))
+    const mergedWorkshops = [
+      ...DEFAULT_WORKSHOPS.filter(w => !existingLinks.has(w.link)),
+      ...apiWorkshops
+    ]
+    workshops.value = mergedWorkshops
 
     if (aboutRes.data?.data?.setting?.value) {
       aboutUs.value = aboutRes.data.data.setting.value
@@ -990,7 +1018,7 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
             </div>
             <div class="p-6 flex-1 flex flex-col">
               <span class="self-start text-[11px] font-semibold uppercase tracking-wider text-[#3e6ae1] mb-2">
-                {{ new Date(workshop.date).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }}
+                {{ new Date(workshop.date).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) }}
               </span>
               <h3 class="text-lg font-semibold text-[#171a20] dark:text-white mb-2">{{ workshop.title[locale] }}</h3>
               <p class="text-[#5c5e62] dark:text-zinc-400 text-sm leading-relaxed mb-6 line-clamp-2">{{ workshop.description[locale] }}</p>
@@ -1365,12 +1393,13 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
         <div class="w-full bg-black flex items-center justify-center p-4 h-[65vh]">
           <img :src="selectedWorkshopImage.image" class="w-full h-full object-contain" />
         </div>
-        <div class="p-6 bg-[#141416] border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
+        <div class="p-6 bg-[#141416] border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div class="max-w-xl">
             <p class="text-white font-semibold text-base mb-1">{{ selectedWorkshopImage.title?.[locale] }}</p>
-            <p class="text-zinc-400 text-xs">{{ selectedWorkshopImage.location?.[locale] }} &nbsp;|&nbsp; {{ new Date(selectedWorkshopImage.date).toLocaleDateString() }}</p>
+            <p class="text-zinc-400 text-xs mb-2">{{ selectedWorkshopImage.location?.[locale] }} &nbsp;|&nbsp; {{ new Date(selectedWorkshopImage.date).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) }}</p>
+            <p v-if="selectedWorkshopImage.description?.[locale]" class="text-zinc-300 text-xs leading-relaxed">{{ selectedWorkshopImage.description[locale] }}</p>
           </div>
-          <a :href="selectedWorkshopImage.link" target="_blank" class="btn btn-primary whitespace-nowrap">
+          <a :href="selectedWorkshopImage.link" target="_blank" rel="noopener noreferrer" class="btn btn-primary whitespace-nowrap shrink-0">
             Inscrever-se Agora <i class="pi pi-arrow-up-right text-xs"></i>
           </a>
         </div>

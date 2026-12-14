@@ -24,13 +24,17 @@ const fetchData = async () => {
     ])
 
     if (prodRes.data.success) {
-      products.value = prodRes.data.data.products
+      products.value = prodRes.data.data.products.filter(
+        p => !/drop.?ship/i.test(`${p.category || ''} ${p.name || ''} ${p.description || ''}`)
+      )
     }
 
     if (catRes.data.success && catRes.data.data.setting) {
       categories.value = [
         { id: 'all', label: 'Todos' },
-        ...catRes.data.data.setting.value
+        ...catRes.data.data.setting.value.filter(
+          c => !/drop.?ship/i.test(`${c.id || ''} ${c.label || ''}`)
+        )
       ]
     } else {
       categories.value = [
@@ -52,8 +56,10 @@ onMounted(() => {
 })
 
 const filteredProducts = computed(() => {
-  if (activeCategory.value === 'all') return products.value
-  return products.value.filter(p => p.category === activeCategory.value)
+  const list = activeCategory.value === 'all'
+    ? products.value
+    : products.value.filter(p => p.category === activeCategory.value)
+  return list.slice(0, 6)
 })
 
 const formatPrice = (price) => {
