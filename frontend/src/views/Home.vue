@@ -84,6 +84,25 @@ function optimizeBannerImage(url) {
 
 const DEFAULT_WORKSHOPS = [
   {
+    _id: 'workshop-ia-negocios-dez-2026',
+    title: {
+      pt: 'WORKSHOP: Inteligência Artificial para Negócios',
+      en: 'WORKSHOP: Artificial Intelligence for Business'
+    },
+    description: {
+      pt: 'A MUV Educação & Engenharia convida-o a participar num workshop dedicado à Inteligência Artificial e às suas aplicações no contexto empresarial. Uma oportunidade para aprofundar conhecimentos, explorar novas ferramentas tecnológicas e compreender como a Inteligência Artificial pode contribuir para a inovação e o crescimento dos negócios. Palestrantes: Afonso Domingos e Gil Vilanculo. Temas: Inteligência Artificial e Estratégia Empresarial, Transformação Digital e Novos Modelos de Negócio, Inteligência Artificial Generativa e Engenharia de Prompts, entre outros. Duração: 1h30min. Modalidade: On-line (Google Meet). Inscrições gratuitas. Informações: +258 84 958 8704 / +258 87 810 0981.',
+      en: 'MUV Educação & Engenharia invites you to a workshop dedicated to Artificial Intelligence and its business applications. An opportunity to deepen knowledge, explore new technological tools and understand how AI can drive innovation and business growth. Speakers: Afonso Domingos and Gil Vilanculo. Topics: AI & Business Strategy, Digital Transformation & New Business Models, Generative AI & Prompt Engineering, among others. Duration: 1h30min. Format: Online (Google Meet). Free registration. Info: +258 84 958 8704 / +258 87 810 0981.'
+    },
+    date: '2026-12-17T18:00:00+02:00',
+    location: {
+      pt: 'On-line (Google Meet) | 1h30min | Gratuito',
+      en: 'Online (Google Meet) | 1h30min | Free'
+    },
+    image: '/images/workshops/workshop-ia-negocios-dez-2026.jpg',
+    link: 'https://forms.gle/H1NehdQvB3VnCHRL8',
+    isActive: true
+  },
+  {
     _id: 'workshop-data-science-ai-2026',
     title: {
       pt: 'WORKSHOP: Data Science, AI & Business Analytics',
