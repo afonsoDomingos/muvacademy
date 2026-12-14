@@ -9,6 +9,7 @@ import gilImg from '@/assets/team/gil.jpg'
 import antonioImg from '@/assets/team/antonio.jpg'
 import ServiceRequestModal from '@/components/services/ServiceRequestModal.vue'
 import MuvGroupSection from '@/components/about/MuvGroupSection.vue'
+import EventPromoCard from '@/components/events/EventPromoCard.vue'
 import api from '@/services/api'
 import Dialog from 'primevue/dialog'
 import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeEmbedUrl } from '@/utils/youtube'
@@ -1445,6 +1446,9 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
         </div>
       </div>
     </Dialog>
+
+    <!-- Floating Promotional Card for Active Events -->
+    <EventPromoCard :events="workshops" @preview="openWorkshopImage" />
   </div>
 </template>
 
