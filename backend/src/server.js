@@ -21,6 +21,7 @@ import workshopRoutes from './routes/workshop.routes.js';
 import organizationRoutes from './routes/organization.routes.js';
 import contentRoutes from './routes/content.routes.js';
 import galleryRoutes from './routes/gallery.routes.js';
+import aiRoutes from './routes/ai.routes.js';
 
 // Load environment variables
 dotenv.config();
@@ -109,6 +110,7 @@ app.use('/api/gallery', galleryRoutes);
 app.use('/api/service-requests', serviceRequestRoutes);
 app.use('/api/workshops', workshopRoutes);
 app.use('/api/organization', organizationRoutes);
+app.use('/api/ai', aiRoutes);
 
 // TEST ROUTE TO VERIFY DEPLOY
 app.get('/api/test-routes', (req, res) => {

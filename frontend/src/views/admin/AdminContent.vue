@@ -9,7 +9,7 @@ import Textarea from 'primevue/textarea'
 import Dropdown from 'primevue/dropdown'
 import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
-import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeThumbnailUrl } from '@/utils/youtube'
+import { extractYouTubeId, getYouTubeThumbnailUrl, mergeYouTubeShorts } from '@/utils/youtube'
 import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
 import AdminCmsManager from '@/components/admin/AdminCmsManager.vue'
 
@@ -61,6 +61,7 @@ const aboutUsSetting = ref({
 
 const partnersSetting = ref([])
 const youtubeShortsSetting = ref([])
+const savingShorts = ref(false)
 const muvSystemsSetting = ref([])
 const impactStatsSetting = ref([
     { label: 'Empresas Transformadas', value: '50', icon: 'pi pi-building' },
@@ -205,15 +206,11 @@ async function loadData() {
          ];
      }
 
-     if (shortsRes.data.data.setting && Array.isArray(shortsRes.data.data.setting.value)) {
-         youtubeShortsSetting.value = shortsRes.data.data.setting.value.map(item => ({
-           title: item.title || '',
-           url: item.url || '',
-           active: item.active !== false
-         }))
-     } else {
-         youtubeShortsSetting.value = DEFAULT_YOUTUBE_SHORTS.map(item => ({ ...item }))
-     }
+     youtubeShortsSetting.value = mergeYouTubeShorts(shortsRes.data.data.setting?.value).map(item => ({
+       title: item.title || '',
+       url: item.url || '',
+       active: item.active !== false
+     }))
 
      const rawSystems = (systemsRes.data.data.setting && Array.isArray(systemsRes.data.data.setting.value))
        ? systemsRes.data.data.setting.value
@@ -460,11 +457,14 @@ async function saveYoutubeShorts() {
     toast.add({ severity: 'warn', summary: 'Link inválido', detail: 'Verifique os links do YouTube antes de guardar.', life: 4000 })
     return
   }
+  savingShorts.value = true
   try {
     await api.put('/content/settings/youtube_shorts', { value: youtubeShortsSetting.value })
     toast.add({ severity: 'success', summary: 'Sucesso', detail: 'YouTube Shorts atualizados no site!', life: 3000 })
   } catch (err) {
     toast.add({ severity: 'error', summary: 'Erro', detail: 'Falha ao guardar YouTube Shorts', life: 3000 })
+  } finally {
+    savingShorts.value = false
   }
 }
 
@@ -1281,8 +1281,9 @@ onMounted(loadData)
           <button @click="addYoutubeShort" class="btn btn-secondary !py-2 !px-4 text-sm">
             <i class="pi pi-plus"></i> Adicionar Short
           </button>
-          <button @click="saveYoutubeShorts" class="btn btn-primary !py-2 !px-6 text-sm">
-            <i class="pi pi-save"></i> Guardar Shorts
+          <button @click="saveYoutubeShorts" :disabled="savingShorts" class="btn btn-primary !py-2 !px-6 text-sm disabled:opacity-60">
+            <i :class="savingShorts ? 'pi pi-spin pi-spinner' : 'pi pi-save'"></i>
+            {{ savingShorts ? 'A guardar...' : 'Guardar Shorts' }}
           </button>
         </div>
       </div>

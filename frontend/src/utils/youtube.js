@@ -18,6 +18,16 @@ export const DEFAULT_YOUTUBE_SHORTS = [
     title: 'MUV Academy Short #4',
     url: 'https://www.youtube.com/shorts/ThBMRqZHF1E',
     active: true
+  },
+  {
+    title: 'MUV Academy Short #5',
+    url: 'https://www.youtube.com/shorts/IoZXFBq8CMA',
+    active: true
+  },
+  {
+    title: 'MUV Academy Short #6',
+    url: 'https://www.youtube.com/shorts/mFIHpDlCLq8',
+    active: true
   }
 ]
 
@@ -53,4 +63,20 @@ export function getYouTubeThumbnailUrl(url) {
   const id = extractYouTubeId(url)
   if (!id) return null
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+}
+
+/**
+ * Merges API shorts with DEFAULT_YOUTUBE_SHORTS, preserving saved order and active state
+ * while ensuring any default short whose video ID is missing is always included.
+ */
+export function mergeYouTubeShorts(apiShorts) {
+  const saved = Array.isArray(apiShorts) ? apiShorts : []
+  const existingIds = new Set(
+    saved.map(item => extractYouTubeId(item?.url)).filter(Boolean)
+  )
+  const missingDefaults = DEFAULT_YOUTUBE_SHORTS.filter(item => {
+    const id = extractYouTubeId(item.url)
+    return id && !existingIds.has(id)
+  })
+  return [...saved, ...missingDefaults]
 }

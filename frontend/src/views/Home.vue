@@ -12,7 +12,7 @@ import MuvGroupSection from '@/components/about/MuvGroupSection.vue'
 import EventPromoCard from '@/components/events/EventPromoCard.vue'
 import api from '@/services/api'
 import Dialog from 'primevue/dialog'
-import { DEFAULT_YOUTUBE_SHORTS, extractYouTubeId, getYouTubeEmbedUrl } from '@/utils/youtube'
+import { extractYouTubeId, getYouTubeEmbedUrl, mergeYouTubeShorts } from '@/utils/youtube'
 import { DEFAULT_MUV_SYSTEMS } from '@/utils/muvSystems'
 
 const { t, locale } = useI18n()
@@ -131,6 +131,11 @@ const partners = ref([])
 const galleryPhotos = ref([])
 const youtubeShorts = ref([])
 const shortsTrackRef = ref(null)
+const loadedShortKeys = ref({})
+
+const markShortLoaded = (key) => {
+  loadedShortKeys.value = { ...loadedShortKeys.value, [key]: true }
+}
 const muvSystems = ref([])
 const selectedSystemCategory = ref('Todos')
 const showSystemModal = ref(false)
@@ -419,11 +424,7 @@ onMounted(async () => {
     }
 
     const shortsSetting = shortsRes.data?.data?.setting
-    if (shortsSetting && Array.isArray(shortsSetting.value)) {
-      youtubeShorts.value = shortsSetting.value
-    } else {
-      youtubeShorts.value = DEFAULT_YOUTUBE_SHORTS
-    }
+    youtubeShorts.value = mergeYouTubeShorts(shortsSetting?.value)
 
     const systemsSetting = systemsRes.data?.data?.setting
     if (systemsSetting && Array.isArray(systemsSetting.value)) {
@@ -1202,7 +1203,7 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
             :key="member.id"
             class="bg-[#f4f4f4] dark:bg-[#141416] rounded-xl overflow-hidden border border-black/[0.05] dark:border-white/10 group"
           >
-            <div class="aspect-[4/3] overflow-hidden bg-zinc-200 dark:bg-zinc-900">
+            <div class="aspect-square overflow-hidden bg-zinc-200 dark:bg-zinc-900">
               <img
                 :src="member.image"
                 :alt="t(`home.team.members.${member.id}.name`)"
@@ -1226,7 +1227,7 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
     </section>
 
     <!-- 10. YOUTUBE SHORTS (MUV em Ação) -->
-    <section v-if="activeShorts.length > 0" class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c] border-t border-black/[0.06] dark:border-white/10">
+    <section v-if="loading || activeShorts.length > 0" class="py-16 lg:py-24 bg-white dark:bg-[#0a0a0c] border-t border-black/[0.06] dark:border-white/10">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 relative">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
@@ -1264,6 +1265,15 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
         </div>
 
         <div
+          v-if="loading && activeShorts.length === 0"
+          class="flex items-center justify-center gap-3 py-16 text-[#5c5e62] dark:text-zinc-400"
+        >
+          <i class="pi pi-spin pi-spinner text-2xl text-[#3e6ae1]"></i>
+          <span class="text-sm font-medium">A carregar vídeos...</span>
+        </div>
+
+        <div
+          v-else
           ref="shortsTrackRef"
           class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-2"
         >
@@ -1273,13 +1283,21 @@ const isExternalLink = (link) => typeof link === 'string' && (link.startsWith('h
             class="w-[260px] sm:w-[290px] shrink-0 snap-start flex flex-col"
           >
             <div class="relative aspect-[9/16] rounded-xl overflow-hidden bg-[#171a20] border border-black/[0.08] dark:border-white/10 shadow-sm">
+              <div
+                v-if="!loadedShortKeys[short.key]"
+                class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#171a20] text-zinc-300 pointer-events-none"
+              >
+                <i class="pi pi-spin pi-spinner text-2xl text-white"></i>
+                <span class="text-xs font-medium">A processar...</span>
+              </div>
               <iframe
                 :src="short.embedUrl"
                 :title="short.title || 'MUV Academy YouTube Short'"
-                class="w-full h-full border-0"
+                class="w-full h-full border-0 relative z-0"
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowfullscreen
+                @load="markShortLoaded(short.key)"
               ></iframe>
             </div>
             <div v-if="short.title" class="mt-2.5 flex items-center justify-between gap-2 px-1">

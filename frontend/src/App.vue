@@ -5,6 +5,7 @@ import { useThemeStore } from '@/stores/theme'
 import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
 import AppHeader from '@/components/layout/AppHeader.vue'
+import MuvAiSearchBar from '@/components/layout/MuvAiSearchBar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import ScrollUp from '@/components/layout/ScrollUp.vue'
 import TopAnnouncement from '@/components/layout/TopAnnouncement.vue'
@@ -29,6 +30,7 @@ watch(() => themeStore.isDark, (isDark) => {
     
     <TopAnnouncement />
     <AppHeader />
+    <MuvAiSearchBar />
     <ScrollUp />
     <WhatsAppButton />
     
