@@ -18,7 +18,7 @@ export const TEAM_DEPARTMENTS = [
       {
         name: 'Fanuel Uamba',
         role: 'Director Técnico',
-        photo: null
+        photo: '/images/team/fanuel-uamba.jpg'
       },
       {
         name: 'Gil Vilanculo',
@@ -41,7 +41,7 @@ export const TEAM_DEPARTMENTS = [
       {
         name: 'Eriva Mavile',
         role: 'Recursos Humanos',
-        photo: null
+        photo: '/images/team/eriva-mavile.jpg'
       }
     ]
   },
@@ -59,12 +59,12 @@ export const TEAM_DEPARTMENTS = [
       {
         name: 'Leila Manteiga',
         role: 'Assistente Comercial',
-        photo: null
+        photo: '/images/team/leila-manteiga.jpg'
       },
       {
         name: 'Yulen Maguimbe',
         role: 'Assistente Comercial',
-        photo: null
+        photo: '/images/team/yulen-maguimbe.jpg'
       }
     ]
   },
@@ -77,7 +77,7 @@ export const TEAM_DEPARTMENTS = [
       {
         name: 'Fanuel Uamba',
         role: 'Suporte Técnico',
-        photo: null
+        photo: '/images/team/fanuel-uamba.jpg'
       }
     ]
   },
@@ -103,7 +103,7 @@ export const TEAM_DEPARTMENTS = [
       {
         name: 'Fanuel Uamba',
         role: 'Gestão de Projectos e Logística',
-        photo: null
+        photo: '/images/team/fanuel-uamba.jpg'
       }
     ]
   },
@@ -129,7 +129,7 @@ export const TEAM_DEPARTMENTS = [
         name: 'Fanuel Uamba',
         role: 'Formador',
         specialization: 'Robótica.',
-        photo: null
+        photo: '/images/team/fanuel-uamba.jpg'
       },
       {
         name: 'Gonsalves Manjeje',
