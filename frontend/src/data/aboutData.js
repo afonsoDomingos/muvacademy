@@ -23,7 +23,7 @@ export const TEAM_DEPARTMENTS = [
       {
         name: 'Gil Vilanculo',
         role: 'CEO',
-        photo: null
+        photo: '/images/team/gil-vilanculo.jpg'
       },
       {
         name: 'Yolanda Mahumae',
@@ -90,7 +90,7 @@ export const TEAM_DEPARTMENTS = [
       {
         name: 'Afonso Domingos',
         role: 'Tecnologias de Informação',
-        photo: null
+        photo: '/images/team/afonso-domingos.jpg'
       }
     ]
   },
@@ -117,13 +117,13 @@ export const TEAM_DEPARTMENTS = [
         name: 'Gil Vilanculos',
         role: 'Formador',
         specialization: 'SAP S/4HANA, PVsyst, Data Science e Engenharia Financeira.',
-        photo: null
+        photo: '/images/team/gil-vilanculo.jpg'
       },
       {
         name: 'Afonso Domingos',
         role: 'Formador',
         specialization: 'Inteligência Artificial para Negócios e Data Science.',
-        photo: null
+        photo: '/images/team/afonso-domingos.jpg'
       },
       {
         name: 'Fanuel Uamba',
@@ -147,7 +147,7 @@ export const TEAM_DEPARTMENTS = [
         name: 'Antonio Luis',
         role: 'Formador',
         specialization: 'GIS.',
-        photo: null
+        photo: '/images/team/antonio-luis.jpg'
       }
     ]
   }

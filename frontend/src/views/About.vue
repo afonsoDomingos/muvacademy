@@ -203,7 +203,7 @@ onMounted(() => {
                 class="group bg-[#f8f9fa] dark:bg-[#191a1f] rounded-xl overflow-hidden border border-black/[0.06] dark:border-white/10 hover:border-[#3e6ae1]/35 dark:hover:border-[#3e6ae1]/40 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 flex flex-col"
               >
                 <!-- Uniform Photo Space / Placeholder -->
-                <div class="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-[#eaedf2] via-[#f4f5f7] to-[#e2e7ef] dark:from-[#1f2128] dark:via-[#18191e] dark:to-[#121317] border-b border-black/[0.06] dark:border-white/10">
+                <div class="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-[#eaedf2] via-[#f4f5f7] to-[#e2e7ef] dark:from-[#1f2128] dark:via-[#18191e] dark:to-[#121317] border-b border-black/[0.06] dark:border-white/10">
                   <img
                     v-if="member.photo"
                     :src="member.photo"
